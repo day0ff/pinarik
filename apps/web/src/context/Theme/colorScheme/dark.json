@@ -1,0 +1,30 @@
+{
+  "colorScheme": "dark",
+  "fontSize": {
+    "huge": "2.4rem",
+    "large": "1.8rem",
+    "medium": "1.2rem",
+    "small": "1rem",
+    "tiny": "0.8rem"
+  },
+  "lineHeight": {
+    "huge": "2.8rem",
+    "large": "2.2rem",
+    "medium": "1.6rem",
+    "small": "1.4rem",
+    "tiny": "1.1rem"
+  },
+  "color": {
+    "title": "#FFFFFF",
+    "text": "#999999",
+    "label": "#111111",
+    "link": "FF3333",
+    "background": "#000000",
+    "accent": "#FF3333",
+    "primary": "#FF0000",
+    "secondary": "#FF6666"
+  },
+  "screen": {
+    "maxWidth": "1920px"
+  }
+}
