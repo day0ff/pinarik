@@ -1,1 +1,3 @@
-export * from "./AppContainerStyled";
+import './reset.css';
+import './normalize.css';
+import './index.css';

@@ -2,7 +2,7 @@ import {createContext} from 'react';
 
 import {light} from "./colorScheme";
 
-import type {ThemeType} from "./types";
+import type {ThemeType} from "./types.ts";
 
 export type ThemeContextType = {
     theme: ThemeType;

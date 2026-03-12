@@ -29,6 +29,6 @@
   },
   "include": [
     "src",
-    "src/styled.d.ts"
+    "src/theme/styled.d.ts"
   ]
 }

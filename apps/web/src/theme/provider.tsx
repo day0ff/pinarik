@@ -2,11 +2,11 @@ import {useCallback, useMemo, useState} from 'react';
 import {ThemeProvider} from '@emotion/react';
 
 import {light, dark} from "./colorScheme";
-import {ThemeContext} from "./context";
+import {ThemeContext} from "./context.ts";
 
 import type {FC, PropsWithChildren} from "react";
 import type {ThemeType} from "./types.ts";
-import {useDevice} from "./useDevice";
+import {useDevice} from "./useDevice.ts";
 
 const getTheme = () => {
     const isDarkTheme = window.matchMedia("(prefers-color-scheme: dark)").matches;
