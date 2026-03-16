@@ -3,11 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "clean": "bash ./scripts/clean.sh",
+    "clean-install": "bash ./scripts/clean-install.sh",
+    "ci": "pnpm run clean-install",
     "dev": "FORCE_COLOR=1 dotenv -e .env -- concurrently --prefix '[{name}]' -n api,auth,web -c green,blue,magenta 'pnpm --filter api start:dev' 'pnpm --filter auth start:dev' 'pnpm --filter web dev'",
     "dev:api": "dotenv -e .env -- pnpm --filter api start:dev",
     "dev:auth": "dotenv -e .env -- pnpm --filter auth start:dev",
     "dev:web": "dotenv -e .env -- pnpm --filter web dev",
-    "build": "pnpm -r build"
+    "build": "pnpm -r build",
+    "build:packages": "pnpm -r --filter '@pinarik/**' build",
+    "build:p": "pnpm run build:packages"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

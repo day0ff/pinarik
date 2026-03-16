@@ -1,5 +1,5 @@
-import { ConfigService } from '@nestjs/config';
-import { TypeOrmModuleOptions } from '@nestjs/typeorm';
+import {ConfigService} from '@nestjs/config';
+import {TypeOrmModuleOptions} from '@nestjs/typeorm';
 
 export const typeOrmConfig = (config: ConfigService): TypeOrmModuleOptions => {
     return ({
@@ -10,7 +10,7 @@ export const typeOrmConfig = (config: ConfigService): TypeOrmModuleOptions => {
         password: config.get<string>('DB_PASSWORD'),
         database: config.get('DB_DATABASE'),
         autoLoadEntities: true,
-        synchronize: config.get<boolean>('DB_SYNCHRONIZE'),
+        synchronize: false,
         invalidWhereValuesBehavior: {
             null: 'sql-null',
             undefined: 'ignore',
