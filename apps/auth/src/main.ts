@@ -1,9 +1,15 @@
 import { NestFactory } from '@nestjs/core';
-import { AppModule } from './app.module';
+import { Transport } from '@nestjs/microservices';
+import { AuthModule } from './auth.module';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  app.setGlobalPrefix(process.env.AUTH_PREFIX ?? '');
-  await app.listen(process.env.AUTH_PORT ?? 3001);
+  const app = await NestFactory.createMicroservice(AuthModule, {
+    transport: Transport.TCP,
+    options: {
+      port: process.env.AUTH_PORT ?? 3001,
+    },
+  });
+
+  await app.listen();
 }
 bootstrap();
