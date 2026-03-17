@@ -5,6 +5,12 @@ import { AuthService } from './auth.service';
 export class AuthController {
   constructor(private authService: AuthService) {}
 
+  @Post('register')
+  register(@Body() body: any) {
+    console.log(body);
+    return this.authService.register(body);
+  }
+
   @Post('login')
   login(@Body() body: any) {
     return this.authService.login(body);

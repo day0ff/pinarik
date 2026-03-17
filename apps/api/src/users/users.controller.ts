@@ -8,11 +8,13 @@ import {
   Post,
   ParseUUIDPipe,
   NotFoundException,
+  UseGuards,
 } from '@nestjs/common';
 
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { JwtAuthGuard } from '../auth/auth.jwt.guard';
 
 @Controller('users')
 export class UsersController {
@@ -25,6 +27,7 @@ export class UsersController {
   }
 
   // GET /users
+  @UseGuards(JwtAuthGuard)
   @Get()
   findAll() {
     return this.usersService.findAll();
@@ -59,8 +62,8 @@ export class UsersController {
     return this.usersService.update(id, dto);
   }
 
-  // DELETE /users/:id
   @Delete(':id')
+  @UseGuards(JwtAuthGuard)
   remove(
     @Param(
       'id',

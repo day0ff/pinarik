@@ -16,8 +16,8 @@ DROP TABLE IF EXISTS users CASCADE;
 CREATE TABLE users
 (
     id            UUID PRIMARY KEY DEFAULT uuidv7(),
-    email         TEXT UNIQUE,
-    password      TEXT,
+    email         CITEXT NOT NULL UNIQUE,
+    password      TEXT   NOT NULL,
     created_at    TIMESTAMPTZ      DEFAULT NOW(),
     last_login_at TIMESTAMPTZ,
     deleted_at    TIMESTAMPTZ
@@ -28,11 +28,67 @@ COMMENT ON COLUMN users.deleted_at IS 'If set, account is anonymized and inacces
 -- Optimizes: SELECT * FROM users WHERE deleted_at IS NULL (Logical check)
 CREATE INDEX idx_users_deleted_at ON users (deleted_at);
 
-/*
 INSERT INTO users(email, password)
-VALUES ('miroslav', 'miroslav'),
-       ('emilia', 'emilia');
-*/
+VALUES ('papa@pinaric.com', 'papa'),
+       ('miroslav@pinaric.com', 'miroslav'),
+       ('emilia@pinaric.com', 'emilia');
+
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+
+CREATE TABLE roles
+(
+    id   SMALLSERIAL PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL
+);
+
+INSERT INTO roles(name)
+VALUES ('admin'),
+       ('moderator'),
+       ('user');
+
+CREATE TABLE user_roles
+(
+    user_id UUID REFERENCES users (id) ON DELETE CASCADE,
+    role_id SMALLINT REFERENCES roles (id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, role_id)
+);
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+CREATE TABLE permissions
+(
+    id   SMALLSERIAL PRIMARY KEY,
+    name TEXT UNIQUE NOT NULL
+);
+
+INSERT INTO permissions(name)
+VALUES ('users.read'),
+       ('users.create'),
+       ('users.update');
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+CREATE TABLE role_permissions
+(
+    role_id       SMALLINT REFERENCES roles (id) ON DELETE CASCADE,
+    permission_id SMALLINT REFERENCES permissions (id) ON DELETE CASCADE,
+    PRIMARY KEY (role_id, permission_id)
+);
+
+-- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+
+CREATE TABLE refresh_tokens
+(
+    id         UUID PRIMARY KEY DEFAULT uuidv7(),
+    user_id    UUID REFERENCES users (id) ON DELETE CASCADE,
+    token_hash TEXT        NOT NULL,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ      DEFAULT NOW(),
+    revoked_at TIMESTAMPTZ
+)
+
 -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
 /*
@@ -76,26 +132,7 @@ CREATE TABLE reward_transactions
 );
  */
 
-/*
-CREATE TABLE roles
-(
-    id   SMALLSERIAL PRIMARY KEY,
-    name TEXT UNIQUE NOT NULL
-);
 
-INSERT INTO roles(name)
-VALUES ('admin'),
-       ('user');
-*/
-
-/*
-CREATE TABLE user_roles
-(
-    user_id SMALLINT REFERENCES users (id) ON DELETE CASCADE,
-    role_id SMALLINT REFERENCES roles (id) ON DELETE CASCADE,
-    PRIMARY KEY (user_id, role_id)
-);
-*/
 /*
 CREATE TABLE products
 (

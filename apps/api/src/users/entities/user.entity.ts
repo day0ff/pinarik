@@ -25,7 +25,11 @@ export class User {
   @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
   createdAt: Date;
 
-  @Column({ type: 'timestamptz', name: 'last_login_at', nullable: true })
+  @CreateDateColumn({
+    type: 'timestamptz',
+    name: 'last_login_at',
+    nullable: true,
+  })
   lastLoginAt: Date | null;
 
   @Index('idx_users_deleted_at')
