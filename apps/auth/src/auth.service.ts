@@ -36,13 +36,34 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  private async saveRefreshToken(userId: string, token: string) {
+  private async saveRefreshToken(
+    userId: string,
+    token: string,
+    options?: {
+      deviceInfo?: any;
+      ipAddress?: string;
+    },
+  ) {
+    const existingToken = await this.refreshRepo.findOne({
+      where: {
+        user: { id: userId },
+        deviceInfo: options?.deviceInfo,
+        revokedAt: IsNull(),
+      },
+    });
+
+    if (existingToken) {
+      existingToken.revokedAt = new Date(); // Revoke old token
+      await this.refreshRepo.save(existingToken);
+    }
+
     const tokenHash = await bcrypt.hash(token, 10);
 
     const entity = this.refreshRepo.create({
       tokenHash,
       user: { id: userId } as any,
       expiresAt: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
+      ...options,
     });
 
     await this.refreshRepo.save(entity);
@@ -105,7 +126,15 @@ export class AuthService {
     }
   }
 
-  async register(email: string, password: string) {
+  async register(data: {
+    email: string;
+    password: string;
+    options?: {
+      deviceInfo?: any;
+      ipAddress?: string;
+    };
+  }) {
+    const { email, password, options } = data;
     const existingUser = await this.usersRepo.findOne({
       where: { email },
     });
@@ -126,7 +155,7 @@ export class AuthService {
 
     const tokens = await this.generateTokens(savedUser);
 
-    await this.saveRefreshToken(savedUser.id, tokens.refreshToken);
+    await this.saveRefreshToken(savedUser.id, tokens.refreshToken, options);
 
     return {
       success: true,
@@ -134,7 +163,15 @@ export class AuthService {
     };
   }
 
-  async login(email: string, password: string) {
+  async login(data: {
+    email: string;
+    password: string;
+    options?: {
+      deviceInfo?: any;
+      ipAddress?: string;
+    };
+  }) {
+    const { email, password, options } = data;
     const user = await this.usersRepo.findOne({
       where: { email },
     });
@@ -155,7 +192,7 @@ export class AuthService {
 
     const tokens = await this.generateTokens(savedUser);
 
-    await this.saveRefreshToken(user.id, tokens.refreshToken);
+    await this.saveRefreshToken(user.id, tokens.refreshToken, options);
 
     return {
       success: true,

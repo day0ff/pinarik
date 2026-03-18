@@ -9,19 +9,25 @@ export class RefreshToken {
   })
   id: string;
 
-  @Column({ name: 'token_hash', type: 'text' })
+  @Column({ type: 'text' })
   tokenHash: string;
 
-  @Column({ name: 'expires_at', type: 'timestamptz' })
+  @Column({ type: 'jsonb', nullable: true })
+  deviceInfo: any;
+
+  @Column({ nullable: true })
+  ipAddress: string;
+
+  @Column({ type: 'timestamptz' })
   expiresAt: Date;
 
-  @Column({ name: 'created_at', type: 'timestamptz' })
+  @Column({ type: 'timestamptz' })
   createdAt: Date;
 
-  @Column({ name: 'revoked_at', type: 'timestamptz', nullable: true })
+  @Column({ type: 'timestamptz', nullable: true })
   revokedAt: Date | null;
 
   @ManyToOne(() => User)
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn()
   user: User;
 }

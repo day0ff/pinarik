@@ -13,12 +13,12 @@ export class AuthController {
 
   @MessagePattern('auth.register')
   register(data: any) {
-    return this.authService.register(data.email, data.password);
+    return this.authService.register(data);
   }
 
   @MessagePattern('auth.login')
   login(data: any) {
-    return this.authService.login(data.email, data.password);
+    return this.authService.login(data);
   }
 
   @MessagePattern('auth.logout')

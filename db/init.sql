@@ -83,12 +83,14 @@ CREATE TABLE role_permissions
 
 CREATE TABLE refresh_tokens
 (
-    id         UUID PRIMARY KEY DEFAULT uuidv7(),
-    user_id    UUID REFERENCES users (id) ON DELETE CASCADE,
-    token_hash TEXT        NOT NULL,
-    expires_at TIMESTAMPTZ NOT NULL,
-    created_at TIMESTAMPTZ      DEFAULT NOW(),
-    revoked_at TIMESTAMPTZ
+    id          UUID PRIMARY KEY DEFAULT uuidv7(),
+    user_id     UUID REFERENCES users (id) ON DELETE CASCADE,
+    token_hash  TEXT NOT NULL,
+    device_info JSONB,
+    ip_address  TEXT,
+    expires_at  TIMESTAMPTZ NOT NULL,
+    created_at  TIMESTAMPTZ DEFAULT NOW(),
+    revoked_at  TIMESTAMPTZ
 )
 
 -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --

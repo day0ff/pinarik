@@ -1,19 +1,48 @@
 import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import type { Request } from 'express';
+import * as useragent from 'useragent';
 import { AuthService } from './auth.service';
 import { JwtRbacGuard } from './auth.jwt.rbac.guard';
+import { LoginDto } from '../users/dto/login.dto';
 
 @Controller('auth')
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @Post('register')
-  register(@Body() body: any) {
-    return this.authService.register(body);
+  register(@Body() body: LoginDto, @Req() req: Request) {
+    const { email, password } = body;
+    const userAgent = useragent.parse(req.headers['user-agent']);
+    const deviceInfo = {
+      browser: userAgent.toAgent(),
+      os: userAgent.os.toString(),
+      platform: userAgent.device.toString(),
+    };
+    const ipAddress = req.ip;
+
+    return this.authService.register({
+      email,
+      password,
+      options: { deviceInfo, ipAddress },
+    });
   }
 
   @Post('login')
-  login(@Body() body: any) {
-    return this.authService.login(body);
+  async login(@Body() body: LoginDto, @Req() req: Request) {
+    const { email, password } = body;
+    const userAgent = useragent.parse(req.headers['user-agent']);
+    const deviceInfo = {
+      browser: userAgent.toAgent(),
+      os: userAgent.os.toString(),
+      platform: userAgent.device.toString(),
+    };
+    const ipAddress = req.ip;
+
+    return this.authService.login({
+      email,
+      password,
+      options: { deviceInfo, ipAddress },
+    });
   }
 
   @UseGuards(JwtRbacGuard)

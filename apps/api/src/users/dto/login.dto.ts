@@ -9,7 +9,7 @@ import {
 export class LoginDto {
   @IsString()
   @IsNotEmpty()
-  username: string;
+  email: string;
 
   @IsString()
   @MinLength(4)
