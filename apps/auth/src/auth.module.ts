@@ -4,6 +4,7 @@ import { JwtModule } from '@nestjs/jwt';
 import { DatabaseModule } from '@pinarik/database';
 import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
+import { CronJobModule } from './cron/cron.module';
 import { User } from './users/entities/user.entity';
 import { RefreshToken } from './tokens/entities/refresh-token.entity';
 import { Role } from './roles/entities/role.entity';
@@ -21,6 +22,7 @@ import { Permission } from './roles/entities/permission.entity';
         signOptions: { expiresIn: '15m' },
       }),
     }),
+    CronJobModule,
   ],
   controllers: [AuthController],
   providers: [AuthService],

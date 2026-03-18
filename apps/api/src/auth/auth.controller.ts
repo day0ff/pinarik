@@ -4,6 +4,7 @@ import * as useragent from 'useragent';
 import { AuthService } from './auth.service';
 import { JwtRbacGuard } from './auth.jwt.rbac.guard';
 import { LoginDto } from '../users/dto/login.dto';
+import { ROLES, Roles } from '@pinarik/shared';
 
 @Controller('auth')
 export class AuthController {
@@ -49,5 +50,12 @@ export class AuthController {
   @Post('logout')
   logout(@Body('refreshToken') refreshToken: string) {
     return this.authService.logout(refreshToken);
+  }
+
+  @Post('cleanup')
+  @UseGuards(JwtRbacGuard)
+  @Roles(ROLES.ADMIN, ROLES.MODERATOR)
+  cleanup() {
+    return this.authService.cleanup();
   }
 }

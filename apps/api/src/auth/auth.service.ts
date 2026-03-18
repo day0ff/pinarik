@@ -16,4 +16,8 @@ export class AuthService {
   logout(refreshToken: string) {
     return this.authClient.send('auth.logout', refreshToken);
   }
+
+  cleanup() {
+    return this.authClient.send('auth.cleanup', {});
+  }
 }
