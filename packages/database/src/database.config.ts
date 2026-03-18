@@ -1,5 +1,6 @@
 import {ConfigService} from '@nestjs/config';
 import {TypeOrmModuleOptions} from '@nestjs/typeorm';
+import {SnakeNamingStrategy} from 'typeorm-naming-strategies';
 
 export const typeOrmConfig = (config: ConfigService): TypeOrmModuleOptions => {
     return ({
@@ -11,6 +12,7 @@ export const typeOrmConfig = (config: ConfigService): TypeOrmModuleOptions => {
         database: config.get('DB_DATABASE'),
         autoLoadEntities: true,
         synchronize: false,
+        namingStrategy: new SnakeNamingStrategy(),
         invalidWhereValuesBehavior: {
             null: 'sql-null',
             undefined: 'ignore',

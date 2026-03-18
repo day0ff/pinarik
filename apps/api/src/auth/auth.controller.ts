@@ -1,5 +1,6 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
 import { AuthService } from './auth.service';
+import { JwtRbacGuard } from './auth.jwt.rbac.guard';
 
 @Controller('auth')
 export class AuthController {
@@ -7,7 +8,6 @@ export class AuthController {
 
   @Post('register')
   register(@Body() body: any) {
-    console.log(body);
     return this.authService.register(body);
   }
 
@@ -16,8 +16,9 @@ export class AuthController {
     return this.authService.login(body);
   }
 
+  @UseGuards(JwtRbacGuard)
   @Post('logout')
-  logout() {
-    return this.authService.logout();
+  logout(@Body('refreshToken') refreshToken: string) {
+    return this.authService.logout(refreshToken);
   }
 }

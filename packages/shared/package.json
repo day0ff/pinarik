@@ -8,11 +8,11 @@
   "scripts": {
     "build": "tsc"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "packageManager": "pnpm@10.30.3",
+  "peerDependencies": {
+    "@nestjs/common": "^11.0.1"
+  },
   "devDependencies": {
+    "@nestjs/common": "^11.0.1",
     "typescript": "^5.9.3"
   }
 }

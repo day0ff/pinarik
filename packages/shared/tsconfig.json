@@ -1,10 +1,24 @@
 {
+  "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "outDir": "dist",
+    "rootDir": "src",
     "declaration": true,
-    "module": "ESNext",
-    "target": "ES2023",
-    "strict": true
+    "declarationMap": true,
+    // Измените эти два параметра:
+    "module": "CommonJS",
+    "moduleResolution": "node",
+    "target": "ES2021",
+    // Или ES2022, чтобы соответствовать базе
+    "strict": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true
   },
-  "include": ["src"]
+  "include": [
+    "src/**/*"
+  ],
+  "exclude": [
+    "node_modules",
+    "dist"
+  ]
 }

@@ -1,5 +1,5 @@
-import { Entity, Column, ManyToOne, PrimaryColumn } from 'typeorm';
-import { User } from '../../users/entities/user.entity';
+import { Entity, Column, ManyToOne, PrimaryColumn, JoinColumn } from 'typeorm';
+import { User } from 'src/users/entities/user.entity';
 
 @Entity('refresh_tokens')
 export class RefreshToken {
@@ -19,8 +19,9 @@ export class RefreshToken {
   createdAt: Date;
 
   @Column({ name: 'revoked_at', type: 'timestamptz', nullable: true })
-  revoked_at: Date;
+  revokedAt: Date | null;
 
   @ManyToOne(() => User)
+  @JoinColumn({ name: 'user_id' })
   user: User;
 }

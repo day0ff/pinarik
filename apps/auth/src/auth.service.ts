@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import { Repository } from 'typeorm';
+import { IsNull, MoreThan, Repository } from 'typeorm';
 import { User } from './users/entities/user.entity';
 import { RefreshToken } from './tokens/entities/refresh-token.entity';
 
@@ -19,18 +19,19 @@ export class AuthService {
   ) {}
 
   private async generateTokens(user: User) {
+    const roles = user.roles?.map((r) => r.name) ?? [];
+    const permissions =
+      user.roles?.flatMap((r) => r.permissions.map((p) => p.name)) ?? [];
+
     const payload = {
       sub: user.id,
       email: user.email,
+      roles,
+      permissions,
     };
 
-    const accessToken = this.jwtService.sign(payload, {
-      expiresIn: '15m',
-    });
-
-    const refreshToken = this.jwtService.sign(payload, {
-      expiresIn: '7d',
-    });
+    const accessToken = this.jwtService.sign(payload, { expiresIn: '15m' });
+    const refreshToken = this.jwtService.sign(payload, { expiresIn: '7d' });
 
     return { accessToken, refreshToken };
   }
@@ -47,6 +48,27 @@ export class AuthService {
     await this.refreshRepo.save(entity);
   }
 
+  private async findValidToken(userId: string, token: string) {
+    const tokens = await this.refreshRepo.find({
+      where: {
+        user: { id: userId },
+        revokedAt: IsNull(),
+        expiresAt: MoreThan(new Date()),
+      },
+      relations: ['user'],
+    });
+
+    for (const stored of tokens) {
+      const match = await bcrypt.compare(token, stored.tokenHash);
+
+      if (match) {
+        return stored;
+      }
+    }
+
+    return null;
+  }
+
   async refresh(refreshToken: string) {
     try {
       const payload = this.jwtService.verify(refreshToken);
@@ -59,16 +81,27 @@ export class AuthService {
         return { success: false };
       }
 
-      // OPTIONAL: verify token exists in DB (recommended later)
+      const storedToken = await this.findValidToken(user.id, refreshToken);
 
+      if (!storedToken) {
+        return { success: false, message: 'Invalid token' };
+      }
+
+      storedToken.revokedAt = new Date();
+      await this.refreshRepo.save(storedToken);
+
+      // ✅ issue new tokens
       const tokens = await this.generateTokens(user);
+
+      // ✅ store new refresh token
+      await this.saveRefreshToken(user.id, tokens.refreshToken);
 
       return {
         success: true,
         ...tokens,
       };
     } catch {
-      return { success: false, message: 'Invalid refresh token' };
+      return { success: false };
     }
   }
 
@@ -86,13 +119,14 @@ export class AuthService {
     const user = this.usersRepo.create({
       email,
       password: passwordHash,
+      lastLoginAt: new Date(),
     });
 
-    await this.usersRepo.save(user);
+    const savedUser = await this.usersRepo.save(user);
 
-    const tokens = await this.generateTokens(user);
+    const tokens = await this.generateTokens(savedUser);
 
-    await this.saveRefreshToken(user.id, tokens.refreshToken);
+    await this.saveRefreshToken(savedUser.id, tokens.refreshToken);
 
     return {
       success: true,
@@ -115,7 +149,11 @@ export class AuthService {
       return { success: false, message: 'Invalid credentials' };
     }
 
-    const tokens = await this.generateTokens(user);
+    user.lastLoginAt = new Date();
+
+    const savedUser = await this.usersRepo.save(user);
+
+    const tokens = await this.generateTokens(savedUser);
 
     await this.saveRefreshToken(user.id, tokens.refreshToken);
 
@@ -125,9 +163,23 @@ export class AuthService {
     };
   }
 
-  logout() {
-    return {
-      success: true,
-    };
+  async logout(refreshToken: string) {
+    try {
+      const payload = this.jwtService.verify(refreshToken);
+
+      const storedToken = await this.findValidToken(payload.sub, refreshToken);
+
+      if (!storedToken) {
+        return { success: true };
+      }
+
+      storedToken.revokedAt = new Date();
+
+      await this.refreshRepo.save(storedToken);
+
+      return { success: true };
+    } catch {
+      return { success: true };
+    }
   }
 }

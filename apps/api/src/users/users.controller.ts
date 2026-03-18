@@ -14,7 +14,8 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { JwtAuthGuard } from '../auth/auth.jwt.guard';
+import { JwtRbacGuard } from '../auth/auth.jwt.rbac.guard';
+import { Roles, ROLES } from '@pinarik/shared';
 
 @Controller('users')
 export class UsersController {
@@ -27,8 +28,9 @@ export class UsersController {
   }
 
   // GET /users
-  @UseGuards(JwtAuthGuard)
   @Get()
+  // @UseGuards(JwtRbacGuard)
+  // @Roles(ROLES.ADMIN)
   findAll() {
     return this.usersService.findAll();
   }
@@ -63,7 +65,6 @@ export class UsersController {
   }
 
   @Delete(':id')
-  @UseGuards(JwtAuthGuard)
   remove(
     @Param(
       'id',

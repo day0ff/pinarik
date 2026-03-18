@@ -6,10 +6,14 @@ import { AuthController } from './auth.controller';
 import { AuthService } from './auth.service';
 import { User } from './users/entities/user.entity';
 import { RefreshToken } from './tokens/entities/refresh-token.entity';
+import { Role } from './roles/entities/role.entity';
+import { Permission } from './roles/entities/permission.entity';
 
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
+    DatabaseModule.forRootAsync(),
+    DatabaseModule.forFeature([User, RefreshToken, Role, Permission]),
     JwtModule.registerAsync({
       inject: [ConfigService],
       useFactory: (configService: ConfigService) => ({
@@ -17,8 +21,6 @@ import { RefreshToken } from './tokens/entities/refresh-token.entity';
         signOptions: { expiresIn: '15m' },
       }),
     }),
-    DatabaseModule.forRootAsync(),
-    DatabaseModule.forFeature([User, RefreshToken]),
   ],
   controllers: [AuthController],
   providers: [AuthService],

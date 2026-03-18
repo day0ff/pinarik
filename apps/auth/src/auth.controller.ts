@@ -1,5 +1,5 @@
 import { Controller } from '@nestjs/common';
-import { MessagePattern } from '@nestjs/microservices';
+import { MessagePattern, RpcException } from '@nestjs/microservices';
 import { AuthService } from './auth.service';
 
 @Controller()
@@ -22,7 +22,11 @@ export class AuthController {
   }
 
   @MessagePattern('auth.logout')
-  logout() {
-    return this.authService.logout();
+  logout(refreshToken: string) {
+    if (!refreshToken) {
+      throw new RpcException('Invalid payload');
+    }
+
+    return this.authService.logout(refreshToken);
   }
 }

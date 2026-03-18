@@ -1,13 +1,15 @@
 -- CREATE DATABASE pinarik;
 
 DROP TABLE IF EXISTS users CASCADE;
--- DROP TABLE IF EXISTS sessions CASCADE;
 -- DROP TABLE IF EXISTS tasks CASCADE;
 -- DROP TABLE IF EXISTS user_tasks CASCADE;
 -- DROP TABLE IF EXISTS user_balance CASCADE;
 -- DROP TABLE IF EXISTS reward_transactions CASCADE;
--- DROP TABLE IF EXISTS roles CASCADE;
--- DROP TABLE IF EXISTS user_roles CASCADE;
+DROP TABLE IF EXISTS roles CASCADE;
+DROP TABLE IF EXISTS user_roles CASCADE;
+DROP TABLE IF EXISTS permissions CASCADE;
+DROP TABLE IF EXISTS role_permissions CASCADE;
+DROP TABLE IF EXISTS refresh_tokens CASCADE;
 -- DROP TABLE IF EXISTS products CASCADE;
 -- DROP TABLE IF EXISTS buy_transactions CASCADE;
 
@@ -16,7 +18,7 @@ DROP TABLE IF EXISTS users CASCADE;
 CREATE TABLE users
 (
     id            UUID PRIMARY KEY DEFAULT uuidv7(),
-    email         CITEXT NOT NULL UNIQUE,
+    email         TEXT NOT NULL UNIQUE,
     password      TEXT   NOT NULL,
     created_at    TIMESTAMPTZ      DEFAULT NOW(),
     last_login_at TIMESTAMPTZ,
@@ -28,14 +30,14 @@ COMMENT ON COLUMN users.deleted_at IS 'If set, account is anonymized and inacces
 -- Optimizes: SELECT * FROM users WHERE deleted_at IS NULL (Logical check)
 CREATE INDEX idx_users_deleted_at ON users (deleted_at);
 
+/*
 INSERT INTO users(email, password)
 VALUES ('papa@pinaric.com', 'papa'),
        ('miroslav@pinaric.com', 'miroslav'),
        ('emilia@pinaric.com', 'emilia');
-
+  */
 
 -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
-
 
 CREATE TABLE roles
 (

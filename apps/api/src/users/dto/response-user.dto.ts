@@ -7,7 +7,7 @@ export class ResponseUserDto {
   @Expose()
   email: string;
 
-  @Expose({ name: 'lastLoginAt' })
+  @Expose()
   @Transform(({ value }) => (value ? new Date(value).toISOString() : null))
-  last_login_at: string | null;
+  lastLoginAt: string | null;
 }

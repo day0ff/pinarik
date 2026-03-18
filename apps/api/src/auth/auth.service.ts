@@ -13,7 +13,7 @@ export class AuthService {
     return this.authClient.send('auth.login', data);
   }
 
-  logout() {
-    return this.authClient.send('auth.logout', {});
+  logout(refreshToken: string) {
+    return this.authClient.send('auth.logout', refreshToken);
   }
 }

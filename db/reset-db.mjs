@@ -8,6 +8,7 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function resetTestDB() {
+  console.log(process.env.DB_USER);
   const client = new Client({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,

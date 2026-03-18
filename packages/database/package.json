@@ -2,25 +2,25 @@
   "name": "@pinarik/database",
   "version": "1.0.0",
   "private": true,
-
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-
   "files": [
     "dist"
   ],
-
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsc -w"
   },
-
   "peerDependencies": {
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.3",
     "@nestjs/core": "^11.0.1",
     "@nestjs/typeorm": "^11.0.0",
     "pg": "^8.20.0",
-    "typeorm": "^0.3.28"
+    "typeorm": "^0.3.28",
+    "typeorm-naming-strategies": "^4.1.0"
+  },
+  "devDependencies": {
+    "typeorm-naming-strategies": "^4.1.0"
   }
 }

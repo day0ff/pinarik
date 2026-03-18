@@ -6,6 +6,7 @@
     "clean": "bash ./scripts/clean.sh",
     "clean-install": "bash ./scripts/clean-install.sh",
     "ci": "pnpm run clean-install",
+    "db:reset": "node db/reset-db.mjs",
     "dev": "FORCE_COLOR=1 dotenv -e .env -- concurrently --prefix '[{name}]' -n api,auth,web -c green,blue,magenta 'pnpm --filter api start:dev' 'pnpm --filter auth start:dev' 'pnpm --filter web dev'",
     "dev:api": "dotenv -e .env -- pnpm --filter api start:dev",
     "dev:auth": "dotenv -e .env -- pnpm --filter auth start:dev",

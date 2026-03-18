@@ -22,17 +22,16 @@ export class User {
   @Column({ type: 'text', nullable: true })
   password: string | null;
 
-  @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
+  @CreateDateColumn({ type: 'timestamptz' })
   createdAt: Date;
 
   @CreateDateColumn({
     type: 'timestamptz',
-    name: 'last_login_at',
     nullable: true,
   })
   lastLoginAt: Date | null;
 
   @Index('idx_users_deleted_at')
-  @DeleteDateColumn({ type: 'timestamptz', name: 'deleted_at', nullable: true })
+  @DeleteDateColumn({ type: 'timestamptz', nullable: true })
   deletedAt: Date | null;
 }

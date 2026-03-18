@@ -1,0 +1,63 @@
+// jwt-rbac.guard.ts
+import {
+  Injectable,
+  CanActivate,
+  ExecutionContext,
+  UnauthorizedException,
+  ForbiddenException,
+} from '@nestjs/common';
+import { Reflector } from '@nestjs/core';
+import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
+
+@Injectable()
+export class JwtRbacGuard implements CanActivate {
+  constructor(
+    private jwtService: JwtService,
+    private configService: ConfigService,
+    private reflector: Reflector,
+  ) {}
+
+  canActivate(context: ExecutionContext): boolean {
+    const req = context.switchToHttp().getRequest();
+    const authHeader = req.headers.authorization;
+    if (!authHeader) throw new UnauthorizedException('No token');
+
+    const token = authHeader.split(' ')[1];
+    let payload: any;
+    try {
+      payload = this.jwtService.verify(token, {
+        secret: this.configService.get<string>('JWT_SECRET'),
+      });
+      req.user = payload;
+    } catch {
+      throw new UnauthorizedException('Invalid or expired token');
+    }
+
+    // Optional roles
+    const requiredRoles = this.reflector.get<string[]>(
+      'roles',
+      context.getHandler(),
+    );
+    if (
+      requiredRoles?.length &&
+      !payload.roles?.some((r) => requiredRoles.includes(r))
+    ) {
+      throw new ForbiddenException('Insufficient role');
+    }
+
+    // Optional permissions
+    const requiredPermissions = this.reflector.get<string[]>(
+      'permissions',
+      context.getHandler(),
+    );
+    if (
+      requiredPermissions?.length &&
+      !requiredPermissions.every((p) => payload.permissions?.includes(p))
+    ) {
+      throw new ForbiddenException('Insufficient permission');
+    }
+
+    return true;
+  }
+}
