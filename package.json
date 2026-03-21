@@ -6,14 +6,18 @@
     "clean": "bash ./scripts/clean.sh",
     "clean-install": "bash ./scripts/clean-install.sh",
     "ci": "pnpm run clean-install",
-    "db:reset": "node db/reset-db.mjs",
+    "build": "pnpm -r build",
+    "build:packages": "pnpm -r --filter '@pinarik/**' build",
+    "build:p": "pnpm run build:packages",
+    "db:drop-tables": "node db/reset-db.mjs drop-tables.sql",
+    "db:reset": "node db/reset-db.mjs init.sql",
     "dev": "FORCE_COLOR=1 dotenv -e .env -- concurrently --prefix '[{name}]' -n api,auth,web -c green,blue,magenta 'pnpm --filter api start:dev' 'pnpm --filter auth start:dev' 'pnpm --filter web dev'",
     "dev:api": "dotenv -e .env -- pnpm --filter api start:dev",
     "dev:auth": "dotenv -e .env -- pnpm --filter auth start:dev",
     "dev:web": "dotenv -e .env -- pnpm --filter web dev",
-    "build": "pnpm -r build",
-    "build:packages": "pnpm -r --filter '@pinarik/**' build",
-    "build:p": "pnpm run build:packages"
+    "migration:generate": "dotenv -e .env -- pnpm --filter database run migration:generate",
+    "migration:run": "dotenv -e .env -- pnpm --filter database migration:run",
+    "migration:revert": "dotenv -e .env -- pnpm --filter database migration:revert"
   },
   "devDependencies": {
     "concurrently": "^9.2.1",

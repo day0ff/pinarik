@@ -5,14 +5,11 @@
     "rootDir": "src",
     "declaration": true,
     "declarationMap": true,
-    // Измените эти два параметра:
-    "module": "CommonJS",
-    "moduleResolution": "node",
-    "target": "ES2021",
-    // Или ES2022, чтобы соответствовать базе
     "strict": true,
-    "esModuleInterop": true,
-    "forceConsistentCasingInFileNames": true
+    "forceConsistentCasingInFileNames": true,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true,
+    "strictPropertyInitialization": false,
   },
   "include": [
     "src/**/*"

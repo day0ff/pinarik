@@ -1,5 +1,5 @@
 import {Module, DynamicModule} from '@nestjs/common';
-import {TypeOrmModule} from '@nestjs/typeorm';
+import {TypeOrmModule, TypeOrmModuleOptions} from '@nestjs/typeorm';
 import {ConfigService} from '@nestjs/config';
 import {typeOrmConfig} from './database.config';
 
@@ -11,7 +11,7 @@ export class DatabaseModule {
             imports: [
                 TypeOrmModule.forRootAsync({
                     inject: [ConfigService],
-                    useFactory: (config: ConfigService) => typeOrmConfig(config),
+                    useFactory: (config: ConfigService) => typeOrmConfig(config) as TypeOrmModuleOptions,
                 }),
             ],
             exports: [TypeOrmModule],

@@ -4,16 +4,25 @@
     "module": "CommonJS",
     "moduleResolution": "node",
     "baseUrl": ".",
-    "paths": {
-      "@pinarik/database": [
-        "packages/database/src"
-      ],
-      "@pinarik/shared": [
-        "packages/shared/src"
-      ]
-    },
     "strict": true,
     "esModuleInterop": true,
-    "skipLibCheck": true
+    "skipLibCheck": true,
+    "paths": {
+      "@pinarik/shared/domain/auth": [
+        "packages/shared/src/domain/auth/index.ts"
+      ],
+      "@pinarik/shared/domain/auth": [
+        "packages/shared/src/domain/auth/index.ts"
+      ],
+      "@pinarik/shared/domain/roles": [
+        "packages/shared/src/domain/roles/index.ts"
+      ],
+      "@pinarik/shared/domain/users": [
+        "packages/shared/src/domain/users/index.ts"
+      ],
+      "@pinarik/shared/lib": [
+        "packages/shared/src/lib/index.ts"
+      ]
+    }
   }
 }

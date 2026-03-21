@@ -8,19 +8,53 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsc -p tsconfig.json",
-    "dev": "tsc -w"
+    "build": "tsc",
+    "typeorm": "typeorm-ts-node-commonjs",
+    "migration:generate": "sh -c 'pnpm typeorm migration:generate -d src/data-source.ts src/migrations/$0'",
+    "migration:run": "pnpm typeorm migration:run -d src/data-source.ts",
+    "migration:revert": "pnpm typeorm migration:revert -d src/data-source.ts"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./permissions": {
+      "types": "./dist/domain/permissions/index.d.ts",
+      "default": "./dist/domain/permissions/index.js"
+    },
+    "./refresh-token": {
+      "types": "./dist/domain/refresh-token/index.d.ts",
+      "default": "./dist/domain/refresh-token/index.js"
+    },
+    "./users": {
+      "types": "./dist/domain/users/index.d.ts",
+      "default": "./dist/domain/users/index.js"
+    },
+    "./roles": {
+      "types": "./dist/domain/roles/index.d.ts",
+      "default": "./dist/domain/roles/index.js"
+    }
   },
   "peerDependencies": {
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.3",
     "@nestjs/core": "^11.0.1",
     "@nestjs/typeorm": "^11.0.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
     "pg": "^8.20.0",
     "typeorm": "^0.3.28",
     "typeorm-naming-strategies": "^4.1.0"
   },
   "devDependencies": {
-    "typeorm-naming-strategies": "^4.1.0"
+    "@types/node": "^25.5.0",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
+    "dotenv": "^17.3.1",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "^4.2.0",
+    "typeorm-naming-strategies": "^4.1.0",
+    "typescript": "^5.9.3"
   }
 }

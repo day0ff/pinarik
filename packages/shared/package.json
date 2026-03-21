@@ -2,17 +2,42 @@
   "name": "@pinarik/shared",
   "version": "1.0.0",
   "private": true,
-  "main": "dist/index.js",
-  "types": "dist/index.d.ts",
-  "description": "",
   "scripts": {
     "build": "tsc"
   },
+  "exports": {
+    "./domain/auth": {
+      "types": "./dist/domain/auth/index.d.ts",
+      "default": "./dist/domain/auth/index.js"
+    },
+    "./domain/permissions": {
+      "types": "./dist/domain/permissions/index.d.ts",
+      "default": "./dist/domain/permissions/index.js"
+    },
+    "./domain/users": {
+      "types": "./dist/domain/users/index.d.ts",
+      "default": "./dist/domain/users/index.js"
+    },
+    "./domain/roles": {
+      "types": "./dist/domain/roles/index.d.ts",
+      "default": "./dist/domain/roles/index.js"
+    },
+    "./lib": {
+      "types": "./dist/lib/index.d.ts",
+      "default": "./dist/lib/index.js"
+    }
+  },
   "peerDependencies": {
-    "@nestjs/common": "^11.0.1"
+    "@nestjs/common": "^11.0.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
+    "typeorm": "^0.3.28"
   },
   "devDependencies": {
     "@nestjs/common": "^11.0.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.3",
+    "typeorm": "^0.3.28",
     "typescript": "^5.9.3"
   }
 }

@@ -1,21 +1,14 @@
 import {
-  Column,
   Entity,
   JoinTable,
   ManyToMany,
-  PrimaryGeneratedColumn,
 } from 'typeorm';
+import { RoleBase } from '@pinarik/database/roles';
 import { Permission } from './permission.entity';
-import { User } from 'src/users/entities/user.entity';
+import { User } from './user.entity';
 
 @Entity('roles')
-export class Role {
-  @PrimaryGeneratedColumn()
-  id: string;
-
-  @Column({ type: 'text', unique: true })
-  name: string;
-
+export class Role extends RoleBase {
   @ManyToMany(() => Permission, { eager: true })
   @JoinTable({
     name: 'role_permissions',

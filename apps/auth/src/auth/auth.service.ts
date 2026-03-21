@@ -3,8 +3,8 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { IsNull, MoreThan, Repository } from 'typeorm';
-import { User } from './users/entities/user.entity';
-import { RefreshToken } from './tokens/entities/refresh-token.entity';
+import { User } from './entities/user.entity';
+import { RefreshToken } from './entities/refresh-token.entity';
 
 @Injectable()
 export class AuthService {
@@ -143,6 +143,7 @@ export class AuthService {
       return { success: false, message: 'User exists' };
     }
 
+    // TODO move hashing password to API-gateway
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = this.usersRepo.create({

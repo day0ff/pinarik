@@ -1,8 +1,8 @@
 import {ConfigService} from '@nestjs/config';
-import {TypeOrmModuleOptions} from '@nestjs/typeorm';
+
 import {SnakeNamingStrategy} from 'typeorm-naming-strategies';
 
-export const typeOrmConfig = (config: ConfigService): TypeOrmModuleOptions => {
+export const typeOrmConfig = (config: ConfigService) => {
     return ({
         type: config.get('DB_TYPE'),
         host: config.get('DB_HOST'),
@@ -17,5 +17,5 @@ export const typeOrmConfig = (config: ConfigService): TypeOrmModuleOptions => {
             null: 'sql-null',
             undefined: 'ignore',
         },
-    }) as TypeOrmModuleOptions;
+    });
 }

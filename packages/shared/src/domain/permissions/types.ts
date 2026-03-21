@@ -1,4 +1,4 @@
 import {PERMISSIONS} from "./constants";
-import {ValueOf} from "../types";
+import {ValueOf} from "../../lib";
 
 export type PermissionType = ValueOf<typeof PERMISSIONS>;

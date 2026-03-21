@@ -15,7 +15,7 @@ import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { JwtRbacGuard } from '../auth/auth.jwt.rbac.guard';
-import { Roles, ROLES } from '@pinarik/shared';
+import { Roles, ROLES } from '@pinarik/shared/domain/roles';
 
 @Controller('users')
 export class UsersController {

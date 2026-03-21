@@ -8,7 +8,14 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 async function resetTestDB() {
-  console.log(process.env.DB_USER);
+  const args = process.argv.slice(2);
+  const fileName = args[0];
+
+  if (!fileName) {
+    console.error("❌ Please specify the file name");
+    process.exit(1);
+  }
+
   const client = new Client({
     user: process.env.DB_USER,
     password: process.env.DB_PASSWORD,
@@ -19,13 +26,13 @@ async function resetTestDB() {
 
   await client.connect();
 
-  const sqlFile = path.join(__dirname, 'init.sql');
+  const sqlFile = path.join(__dirname, fileName);
   const sql = fs.readFileSync(sqlFile, 'utf8');
 
   await client.query(sql);
   await client.end();
 
-  console.log('✅ Test database recreated');
+  console.log('✅ Database operations completed successfully');
 }
 
 resetTestDB();

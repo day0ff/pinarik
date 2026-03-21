@@ -1,5 +1,7 @@
 -- CREATE DATABASE pinarik;
 
+DROP TABLE IF EXISTS migrations CASCADE;
+
 DROP TABLE IF EXISTS users CASCADE;
 -- DROP TABLE IF EXISTS tasks CASCADE;
 -- DROP TABLE IF EXISTS user_tasks CASCADE;
@@ -18,8 +20,8 @@ DROP TABLE IF EXISTS refresh_tokens CASCADE;
 CREATE TABLE users
 (
     id            UUID PRIMARY KEY DEFAULT uuidv7(),
-    email         TEXT NOT NULL UNIQUE,
-    password      TEXT   NOT NULL,
+    email         TEXT UNIQUE,
+    password      TEXT,
     created_at    TIMESTAMPTZ      DEFAULT NOW(),
     last_login_at TIMESTAMPTZ,
     deleted_at    TIMESTAMPTZ
@@ -29,13 +31,6 @@ COMMENT ON COLUMN users.deleted_at IS 'If set, account is anonymized and inacces
 
 -- Optimizes: SELECT * FROM users WHERE deleted_at IS NULL (Logical check)
 CREATE INDEX idx_users_deleted_at ON users (deleted_at);
-
-/*
-INSERT INTO users(email, password)
-VALUES ('papa@pinaric.com', 'papa'),
-       ('miroslav@pinaric.com', 'miroslav'),
-       ('emilia@pinaric.com', 'emilia');
-  */
 
 -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
 
