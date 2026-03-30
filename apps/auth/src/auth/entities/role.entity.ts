@@ -9,7 +9,7 @@ import { User } from './user.entity';
 
 @Entity('roles')
 export class Role extends RoleBase {
-  @ManyToMany(() => Permission, { eager: true })
+  @ManyToMany(() => Permission)
   @JoinTable({
     name: 'role_permissions',
     joinColumn: {

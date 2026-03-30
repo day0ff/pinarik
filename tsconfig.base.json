@@ -11,9 +11,6 @@
       "@pinarik/shared/domain/auth": [
         "packages/shared/src/domain/auth/index.ts"
       ],
-      "@pinarik/shared/domain/auth": [
-        "packages/shared/src/domain/auth/index.ts"
-      ],
       "@pinarik/shared/domain/roles": [
         "packages/shared/src/domain/roles/index.ts"
       ],
@@ -22,6 +19,9 @@
       ],
       "@pinarik/shared/lib": [
         "packages/shared/src/lib/index.ts"
+      ],
+      "@pinarik/shared/lib/types": [
+        "packages/shared/src/lib/types/index.ts"
       ]
     }
   }

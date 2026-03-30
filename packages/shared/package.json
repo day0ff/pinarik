@@ -25,6 +25,10 @@
     "./lib": {
       "types": "./dist/lib/index.d.ts",
       "default": "./dist/lib/index.js"
+    },
+    "./lib/types": {
+      "types": "./dist/lib/types/index.d.ts",
+      "default": "./dist/lib/types/index.js"
     }
   },
   "peerDependencies": {
@@ -35,6 +39,7 @@
   },
   "devDependencies": {
     "@nestjs/common": "^11.0.1",
+    "@types/express": "^5.0.6",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
     "typeorm": "^0.3.28",

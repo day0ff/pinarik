@@ -4,7 +4,7 @@ import { Role } from 'src/auth/entities/role.entity';
 
 @Entity('users')
 export class User extends UserBase {
-  @ManyToMany(() => Role, (role) => role.users, { eager: true })
+  @ManyToMany(() => Role, (role) => role.users)
   @JoinTable({
     name: 'user_roles',
     joinColumn: {
