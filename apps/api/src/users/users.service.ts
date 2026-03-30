@@ -100,7 +100,6 @@ export class UsersService {
     await this.usersRepository.update(id, { lastLoginAt: new Date() });
   }
 
-  UPDATE;
   async update(id: string, dto: UpdateUserDto): Promise<ResponseUserDto> {
     const user = await this.findOne(id);
 

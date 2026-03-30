@@ -5,15 +5,18 @@ import {
   MaxLength,
   // Matches,
 } from 'class-validator';
+import { ApiSchema, ApiProperty } from '@nestjs/swagger';
 
-export abstract class AuthCredentialsDto {
+@ApiSchema({ name: 'Credentials' })
+export class AuthCredentialsDto {
   @IsString()
   @IsNotEmpty()
+  @ApiProperty({ example: 'dummy@dayoff.games', required: true })
   readonly email: string;
 
   @IsString()
-  @MinLength(4)
-  @MaxLength(16)
+  @MinLength(8)
+  @MaxLength(24)
   @IsNotEmpty({ message: 'Password is required' })
   // @MinLength(8, { message: 'Password must be at least 8 characters' })
   // @Matches(/(?=.*[A-Z])/, {
@@ -26,5 +29,11 @@ export abstract class AuthCredentialsDto {
   // @Matches(/(?=.*[!@#$%^&*])/, {
   //   message: 'Password must contain at least one special character',
   // })
+  @ApiProperty({
+    example: 'strongP@ssword12345678',
+    required: true,
+    minLength: 8,
+    maxLength: 24,
+  })
   readonly password: string;
 }

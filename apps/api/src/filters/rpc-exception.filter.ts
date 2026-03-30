@@ -26,7 +26,6 @@ export class AllRpcExceptionsFilter implements ExceptionFilter {
         : exception.message || 'Internal server error';
 
     response.status(status).json({
-      statusCode: status,
       message:
         typeof message === 'object' && message['message']
           ? message['message']

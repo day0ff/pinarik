@@ -15,6 +15,9 @@ import {
   AuthRegisterResponseContract,
   AuthLogoutRequestContract,
   AuthLogoutResponseContract,
+  RegistrationConflictException,
+  LoginUnauthorizedException,
+  RefreshUnauthorizedException,
 } from '@pinarik/shared/domain/auth';
 import { DeviceInfoType, RpcExceptionType } from '@pinarik/shared/lib/types';
 import { AUTH_REFRESH_TOKEN_EXPIRATION_TIME } from './auth.conatants';
@@ -110,25 +113,19 @@ export class AuthService {
     try {
       payload = await this.jwtService.verifyAsync(refreshToken);
     } catch (e) {
-      throw new RpcException({
-        message: 'Token expired or invalid',
-        status: 401,
-      });
+      throw new RpcException(RefreshUnauthorizedException);
     }
 
     const user = await this.usersRepo.findOne({ where: { id: payload.sub } });
 
     if (!user) {
-      throw new RpcException({ message: 'User not found', status: 401 });
+      throw new RpcException(RefreshUnauthorizedException);
     }
 
     const storedToken = await this.findValidToken(user.id, refreshToken);
 
     if (!storedToken) {
-      throw new RpcException({
-        message: 'Invalid token',
-        status: 401,
-      });
+      throw new RpcException(RefreshUnauthorizedException);
     }
 
     storedToken.revokedAt = new Date();
@@ -153,10 +150,7 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new RpcException({
-        message: 'The user with this email has already been registered',
-        status: 409,
-      });
+      throw new RpcException(RegistrationConflictException);
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -187,19 +181,13 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new RpcException({
-        message: 'Invalid credentials',
-        status: 401,
-      } satisfies RpcExceptionType);
+      throw new RpcException(LoginUnauthorizedException);
     }
 
     const isValid = await bcrypt.compare(password, user.password);
 
     if (!isValid) {
-      throw new RpcException({
-        message: 'Invalid credentials',
-        status: 401,
-      } satisfies RpcExceptionType);
+      throw new RpcException(LoginUnauthorizedException);
     }
 
     user.lastLoginAt = new Date();

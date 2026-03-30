@@ -4,7 +4,3 @@ export type DeviceInfoType = {
     platform: string;
     browser: string;
 }
-
-export type WithDeviceInfoType<T> = T & {
-    deviceInfo: DeviceInfoType
-}

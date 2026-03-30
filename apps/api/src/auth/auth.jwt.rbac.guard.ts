@@ -8,6 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
+import { RoleType } from '@pinarik/shared/domain/roles';
 
 @Injectable()
 export class JwtRbacGuard implements CanActivate {
@@ -40,7 +41,7 @@ export class JwtRbacGuard implements CanActivate {
     );
     if (
       requiredRoles?.length &&
-      !payload.roles?.some((r) => requiredRoles.includes(r))
+      !payload.roles?.some((r: RoleType) => requiredRoles.includes(r))
     ) {
       throw new ForbiddenException('Insufficient role');
     }

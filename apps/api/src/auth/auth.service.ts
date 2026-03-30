@@ -18,8 +18,8 @@ export class AuthService {
 
   register(data: AuthRegisterRequestContract) {
     return this.authClient.send<
-      AuthRegisterRequestContract,
-      AuthRegisterResponseContract
+      AuthRegisterResponseContract,
+      AuthRegisterRequestContract
     >(AUTH_CONTRACT.AUTH_REGISTER, data);
   }
 
@@ -32,15 +32,15 @@ export class AuthService {
 
   refresh(data: AuthRefreshTokenRequestContract) {
     return this.authClient.send<
-      AuthRefreshTokenRequestContract,
-      AuthRefreshTokenResponseContract
+      AuthRefreshTokenResponseContract,
+      AuthRefreshTokenRequestContract
     >(AUTH_CONTRACT.AUTH_REFRESH, data);
   }
 
   logout(data: AuthLogoutRequestContract) {
     return this.authClient.send<
-      AuthLogoutRequestContract,
-      AuthLogoutResponseContract
+      AuthLogoutResponseContract,
+      AuthLogoutRequestContract
     >(AUTH_CONTRACT.AUTH_LOGOUT, data);
   }
 

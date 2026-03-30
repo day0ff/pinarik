@@ -1,4 +1,8 @@
-import {WithDeviceInfoType} from "lib/types";
+import {DeviceInfoType} from "lib/types";
+
+export type WithDeviceInfoType<T> = T & {
+    deviceInfo: DeviceInfoType
+}
 
 export type AuthTokensType = {
     accessToken: string,
