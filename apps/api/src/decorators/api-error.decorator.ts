@@ -8,6 +8,7 @@ export const ApiErrorResponse = ({
   status: HttpStatus;
   message: string | Array<string>;
 }) => {
+  const isMessageArray = Array.isArray(message);
   const description = HttpStatus[status].replace(/_/g, ' ').toLowerCase();
 
   return applyDecorators(
@@ -18,7 +19,8 @@ export const ApiErrorResponse = ({
         type: 'object',
         properties: {
           message: {
-            type: 'string',
+            type: isMessageArray ? 'array' : 'string',
+            ...(isMessageArray && { items: { type: 'string' } }),
             example: message,
           },
           timeStamp: {

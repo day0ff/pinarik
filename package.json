@@ -11,6 +11,7 @@
     "build:p": "pnpm run build:packages",
     "db:drop-tables": "node db/reset-db.mjs drop-tables.sql",
     "db:reset": "node db/reset-db.mjs init.sql",
+    "debug": "FORCE_COLOR=1 dotenv -e .env -- concurrently --prefix '[{name}]' -n api,auth,web -c green,blue,magenta 'pnpm --filter api start:debug' 'pnpm --filter auth start:debug' 'pnpm --filter web dev'",
     "dev": "FORCE_COLOR=1 dotenv -e .env -- concurrently --prefix '[{name}]' -n api,auth,web -c green,blue,magenta 'pnpm --filter api start:dev' 'pnpm --filter auth start:dev' 'pnpm --filter web dev'",
     "dev:api": "dotenv -e .env -- pnpm --filter api start:dev",
     "dev:auth": "dotenv -e .env -- pnpm --filter auth start:dev",

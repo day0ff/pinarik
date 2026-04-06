@@ -9,20 +9,20 @@ export type AuthTokensType = {
     refreshToken: string
 };
 
-export type AuthRefreshTokenRequestContract = WithDeviceInfoType<{
-    refreshToken: string
-}>;
+export type AuthRefreshToken = Pick<AuthTokensType, 'refreshToken'>;
 
-export type AuthRefreshTokenResponseContract = AuthTokensType;
+export type AuthRefreshRequestContract = WithDeviceInfoType<AuthRefreshToken>;
+
+export type AuthRefreshResponseContract = AuthTokensType;
 
 export type CredentialsType = {
     email: string;
     password: string;
 }
 
-export type AuthRegisterRequestContract = WithDeviceInfoType<CredentialsType>;
+export type AuthRegistrationRequestContract = WithDeviceInfoType<CredentialsType>;
 
-export type AuthRegisterResponseContract = AuthTokensType;
+export type AuthRegistrationResponseContract = AuthTokensType;
 
 export type AuthLoginRequestContract = WithDeviceInfoType<CredentialsType>;
 

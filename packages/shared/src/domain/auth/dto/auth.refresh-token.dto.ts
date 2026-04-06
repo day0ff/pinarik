@@ -3,9 +3,10 @@ import {
   IsNotEmpty,
 } from 'class-validator';
 import { ApiProperty, ApiSchema } from '@nestjs/swagger';
+import {AuthRefreshToken} from "../types";
 
 @ApiSchema({ name: 'RefreshToken' })
-export class AuthRefreshTokenDto {
+export class AuthRefreshTokenDto implements AuthRefreshToken{
   @IsString({ message: 'Refresh token must be a string' })
   @IsNotEmpty({ message: 'Refresh token cannot be empty' })
   @ApiProperty({

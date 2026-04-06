@@ -2,46 +2,44 @@ import { Inject, Injectable } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
   AUTH_CONTRACT,
-  AuthLoginRequestContract,
-  AuthLoginResponseContract,
-  AuthLogoutRequestContract,
-  AuthLogoutResponseContract,
-  AuthRefreshTokenRequestContract,
-  AuthRefreshTokenResponseContract,
-  AuthRegisterRequestContract,
-  AuthRegisterResponseContract,
+  AuthTokensDto,
+  AuthRegistrationContractDto,
+  AuthLoginContractDto,
+  AuthRefreshContractDto,
+  AuthLogoutContractDto,
+  AuthSuccessDto,
 } from '@pinarik/shared/domain/auth';
 
 @Injectable()
 export class AuthService {
   constructor(@Inject('AUTH_SERVICE') private authClient: ClientProxy) {}
 
-  register(data: AuthRegisterRequestContract) {
-    return this.authClient.send<
-      AuthRegisterResponseContract,
-      AuthRegisterRequestContract
-    >(AUTH_CONTRACT.AUTH_REGISTER, data);
+  registration(data: AuthRegistrationContractDto) {
+    return this.authClient.send<AuthTokensDto, AuthRegistrationContractDto>(
+      AUTH_CONTRACT.AUTH_REGISTER,
+      data,
+    );
   }
 
-  login(data: AuthLoginRequestContract) {
-    return this.authClient.send<
-      AuthLoginResponseContract,
-      AuthLoginRequestContract
-    >(AUTH_CONTRACT.AUTH_LOGIN, data);
+  async login(data: AuthLoginContractDto) {
+    return this.authClient.send<AuthTokensDto, AuthLoginContractDto>(
+      AUTH_CONTRACT.AUTH_LOGIN,
+      data,
+    );
   }
 
-  refresh(data: AuthRefreshTokenRequestContract) {
-    return this.authClient.send<
-      AuthRefreshTokenResponseContract,
-      AuthRefreshTokenRequestContract
-    >(AUTH_CONTRACT.AUTH_REFRESH, data);
+  refresh(data: AuthRefreshContractDto) {
+    return this.authClient.send<AuthTokensDto, AuthRefreshContractDto>(
+      AUTH_CONTRACT.AUTH_REFRESH,
+      data,
+    );
   }
 
-  logout(data: AuthLogoutRequestContract) {
-    return this.authClient.send<
-      AuthLogoutResponseContract,
-      AuthLogoutRequestContract
-    >(AUTH_CONTRACT.AUTH_LOGOUT, data);
+  async logout(data: AuthLogoutContractDto) {
+    return this.authClient.send<AuthSuccessDto, AuthLogoutContractDto>(
+      AUTH_CONTRACT.AUTH_LOGOUT,
+      data,
+    );
   }
 
   cleanup() {

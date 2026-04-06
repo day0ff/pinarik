@@ -27,7 +27,7 @@ async function bootstrap() {
 
   SwaggerModule.setup(process.env.API_PREFIX ?? 'api', app, documentFactory, {
     customCss: `
-      .response-col_description p { 
+      .response-col_description p:first-letter { 
         text-transform: capitalize;
       }
       .response-col_links {

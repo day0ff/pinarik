@@ -1,6 +1,6 @@
 import { NestFactory } from '@nestjs/core';
-import { ValidationPipe } from '@nestjs/common';
-import { Transport } from '@nestjs/microservices';
+import { HttpStatus, ValidationPipe } from '@nestjs/common';
+import { RpcException, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
@@ -16,6 +16,16 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
+      exceptionFactory: (errors) => {
+        const messages = errors.map((err) =>
+          Object.values(err.constraints || {}),
+        );
+
+        return new RpcException({
+          message: messages.length === 1 ? messages[0] : messages,
+          status: HttpStatus.BAD_REQUEST,
+        });
+      },
     }),
   );
 

@@ -9,18 +9,22 @@ import { RefreshToken } from './entities/refresh-token.entity';
 import {
   AuthLoginRequestContract,
   AuthLoginResponseContract,
-  AuthRefreshTokenRequestContract,
-  AuthRefreshTokenResponseContract,
-  AuthRegisterRequestContract,
-  AuthRegisterResponseContract,
+  AuthRefreshRequestContract,
+  AuthRefreshResponseContract,
+  AuthRegistrationRequestContract,
+  AuthRegistrationResponseContract,
   AuthLogoutRequestContract,
   AuthLogoutResponseContract,
-  RegistrationConflictException,
-  LoginUnauthorizedException,
-  RefreshUnauthorizedException,
+  AuthRegistrationConflictExceptionData,
+  AuthLoginUnauthorizedExceptionData,
+  AuthRefreshUnauthorizedExceptionData,
 } from '@pinarik/shared/domain/auth';
 import { DeviceInfoType, RpcExceptionType } from '@pinarik/shared/lib/types';
-import { AUTH_REFRESH_TOKEN_EXPIRATION_TIME } from './auth.conatants';
+import {
+  AUTH_REFRESH_TOKEN_EXPIRATION_TIME,
+  AUTH_SUCCESS,
+} from './auth.constants';
+import { AuthTokensMapper } from './auth.mapper';
 
 @Injectable()
 export class AuthService {
@@ -107,25 +111,25 @@ export class AuthService {
   async refresh({
     refreshToken,
     deviceInfo,
-  }: AuthRefreshTokenRequestContract): Promise<AuthRefreshTokenResponseContract> {
+  }: AuthRefreshRequestContract): Promise<AuthRefreshResponseContract> {
     let payload: any;
 
     try {
       payload = await this.jwtService.verifyAsync(refreshToken);
     } catch (e) {
-      throw new RpcException(RefreshUnauthorizedException);
+      throw new RpcException(AuthRefreshUnauthorizedExceptionData);
     }
 
     const user = await this.usersRepo.findOne({ where: { id: payload.sub } });
 
     if (!user) {
-      throw new RpcException(RefreshUnauthorizedException);
+      throw new RpcException(AuthRefreshUnauthorizedExceptionData);
     }
 
     const storedToken = await this.findValidToken(user.id, refreshToken);
 
     if (!storedToken) {
-      throw new RpcException(RefreshUnauthorizedException);
+      throw new RpcException(AuthRefreshUnauthorizedExceptionData);
     }
 
     storedToken.revokedAt = new Date();
@@ -136,21 +140,18 @@ export class AuthService {
 
     await this.saveRefreshToken(user.id, tokens.refreshToken, deviceInfo);
 
-    return tokens;
+    return AuthTokensMapper.toResponse(tokens);
   }
 
-  async register({
-    email,
-    password,
-    deviceInfo,
-  }: AuthRegisterRequestContract): Promise<AuthRegisterResponseContract> {
+  async registration(data: AuthRegistrationRequestContract): Promise<AuthRegistrationResponseContract> {
+    const { email, password, deviceInfo } = data;
     const existingUser = await this.usersRepo.findOne({
       where: { email },
       relations: ['roles', 'roles.permissions'],
     });
 
     if (existingUser) {
-      throw new RpcException(RegistrationConflictException);
+      throw new RpcException(AuthRegistrationConflictExceptionData);
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
@@ -167,27 +168,24 @@ export class AuthService {
 
     await this.saveRefreshToken(savedUser.id, tokens.refreshToken, deviceInfo);
 
-    return tokens;
+    return AuthTokensMapper.toResponse(tokens);
   }
 
-  async login({
-    email,
-    password,
-    deviceInfo,
-  }: AuthLoginRequestContract): Promise<AuthLoginResponseContract> {
+  async login(data: AuthLoginRequestContract): Promise<AuthLoginResponseContract> {
+    const { email, password, deviceInfo } = data;
     const user = await this.usersRepo.findOne({
       where: { email },
       relations: ['roles', 'roles.permissions'],
     });
 
     if (!user) {
-      throw new RpcException(LoginUnauthorizedException);
+      throw new RpcException(AuthLoginUnauthorizedExceptionData);
     }
 
     const isValid = await bcrypt.compare(password, user.password);
 
     if (!isValid) {
-      throw new RpcException(LoginUnauthorizedException);
+      throw new RpcException(AuthLoginUnauthorizedExceptionData);
     }
 
     user.lastLoginAt = new Date();
@@ -198,7 +196,7 @@ export class AuthService {
 
     await this.saveRefreshToken(user.id, tokens.refreshToken, deviceInfo);
 
-    return tokens;
+    return AuthTokensMapper.toResponse(tokens);
   }
 
   async logout({
@@ -210,18 +208,18 @@ export class AuthService {
       const storedToken = await this.findValidToken(payload.sub, refreshToken);
 
       if (!storedToken) {
-        return { success: true };
+        return AUTH_SUCCESS;
       }
 
       storedToken.revokedAt = new Date();
 
       await this.refreshRepo.save(storedToken);
 
-      return { success: true };
+      return AUTH_SUCCESS;
     } catch {
       // TODO log error
     }
 
-    return { success: true };
+    return AUTH_SUCCESS;
   }
 }

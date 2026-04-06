@@ -2,7 +2,6 @@ import {
   Body,
   Controller,
   HttpCode,
-  HttpStatus,
   Post,
   UseGuards,
   UseInterceptors,
@@ -15,19 +14,29 @@ import {
   ApiExcludeEndpoint,
   ApiBearerAuth,
   ApiCreatedResponse,
+  ApiNoContentResponse,
 } from '@nestjs/swagger';
+import {
+  AuthCredentialsDto,
+  AuthLoginBadRequestExceptionData,
+  AuthLogoutBadRequestExceptionData,
+  AuthRefreshBadRequestExceptionData,
+  AuthRefreshTokenDto,
+  AuthTokensDto,
+} from '@pinarik/shared/domain/auth';
 import { ROLES, Roles } from '@pinarik/shared/domain/roles';
 import { Permissions, PERMISSIONS } from '@pinarik/shared/domain/permissions';
 import type { DeviceInfoType } from '@pinarik/shared/lib/types';
-import { AuthCredentialsDto, AuthRefreshTokenDto, AuthTokensDto } from './dto';
 import { AuthService } from './auth.service';
 import { JwtRbacGuard } from './auth.jwt.rbac.guard';
 import { DeviceInfoInterceptor } from './interceptors';
 import { DeviceInfo } from './decorators';
 import { ApiErrorResponse } from '../decorators';
 import {
-  LoginUnauthorizedException, RefreshUnauthorizedException,
-  RegistrationConflictException,
+  AuthLoginUnauthorizedExceptionData,
+  AuthRefreshUnauthorizedExceptionData,
+  AuthRegistrationBadRequestExceptionData,
+  AuthRegistrationConflictExceptionData,
 } from '@pinarik/shared/domain/auth';
 
 @ApiTags('Authentication')
@@ -42,15 +51,19 @@ export class AuthController {
     description: 'Register new user',
   })
   @ApiBody({ type: AuthCredentialsDto })
-  @ApiOkResponse({ type: AuthTokensDto })
-  @ApiErrorResponse(RegistrationConflictException)
+  @ApiCreatedResponse({
+    description: 'Register new user',
+    type: AuthTokensDto,
+  })
+  @ApiErrorResponse(AuthRegistrationBadRequestExceptionData)
+  @ApiErrorResponse(AuthRegistrationConflictExceptionData)
   register(
     @Body() data: AuthCredentialsDto,
     @DeviceInfo() deviceInfo: DeviceInfoType,
   ) {
     const { email, password } = data;
 
-    return this.authService.register({
+    return this.authService.registration({
       email,
       password,
       deviceInfo,
@@ -58,13 +71,18 @@ export class AuthController {
   }
 
   @Post('login')
+  @HttpCode(200)
   @ApiOperation({
     summary: 'Login user',
     description: 'Login user',
   })
   @ApiBody({ type: AuthCredentialsDto })
-  @ApiOkResponse({ type: AuthTokensDto })
-  @ApiErrorResponse(LoginUnauthorizedException)
+  @ApiOkResponse({
+    description: 'Login user',
+    type: AuthTokensDto,
+  })
+  @ApiErrorResponse(AuthLoginBadRequestExceptionData)
+  @ApiErrorResponse(AuthLoginUnauthorizedExceptionData)
   login(
     @Body() data: AuthCredentialsDto,
     @DeviceInfo() deviceInfo: DeviceInfoType,
@@ -86,8 +104,12 @@ export class AuthController {
   })
   @ApiBearerAuth()
   @ApiBody({ type: AuthRefreshTokenDto })
-  @ApiOkResponse({ type: AuthTokensDto })
-  @ApiErrorResponse(RefreshUnauthorizedException)
+  @ApiOkResponse({
+    description: 'Refresh tokens',
+    type: AuthTokensDto,
+  })
+  @ApiErrorResponse(AuthRefreshBadRequestExceptionData)
+  @ApiErrorResponse(AuthRefreshUnauthorizedExceptionData)
   refresh(
     @Body() data: AuthRefreshTokenDto,
     @DeviceInfo() deviceInfo: DeviceInfoType,
@@ -98,6 +120,7 @@ export class AuthController {
   }
 
   @UseGuards(JwtRbacGuard)
+  @HttpCode(204)
   @Post('logout')
   @ApiOperation({
     summary: 'Logout user',
@@ -105,17 +128,10 @@ export class AuthController {
   })
   @ApiBearerAuth()
   @ApiBody({ type: AuthRefreshTokenDto })
-  @ApiOkResponse({
-    schema: {
-      type: 'object',
-      properties: {
-        success: {
-          type: 'boolean',
-          example: true,
-        },
-      },
-    },
+  @ApiNoContentResponse({
+    description: 'Logout user',
   })
+  @ApiErrorResponse(AuthLogoutBadRequestExceptionData)
   logout(
     @Body() data: AuthRefreshTokenDto,
     @DeviceInfo() deviceInfo: DeviceInfoType,
