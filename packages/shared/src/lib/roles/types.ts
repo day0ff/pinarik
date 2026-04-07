@@ -1,4 +1,4 @@
 import {ROLES} from "./constants";
-import {ValueOf} from "lib/types";
+import {ValueOf} from "../types";
 
 export type RoleType = ValueOf<typeof ROLES>;

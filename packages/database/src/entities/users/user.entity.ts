@@ -1,6 +1,6 @@
 import {Entity, ManyToMany, JoinTable, OneToMany,} from 'typeorm';
-import {Role} from '../../roles';
-import {RefreshToken} from "../../refresh-token";
+import {Role} from '../roles';
+import {RefreshToken} from "../refresh-token";
 import {UserBase} from './user.base.entity';
 
 @Entity('users')

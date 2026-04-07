@@ -1,5 +1,5 @@
 import {Entity, ManyToMany} from 'typeorm';
-import {Role} from "../../roles";
+import {Role} from "../roles";
 import {PermissionBase} from "./permission.base.entity";
 
 @Entity('permissions')

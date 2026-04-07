@@ -24,8 +24,8 @@ import {
   AuthRefreshTokenDto,
   AuthTokensDto,
 } from '@pinarik/shared/domain/auth';
-import { ROLES, Roles } from '@pinarik/shared/domain/roles';
-import { Permissions, PERMISSIONS } from '@pinarik/shared/domain/permissions';
+import { ROLES, Roles } from '@pinarik/shared/lib/roles';
+import { Permissions, PERMISSIONS } from '@pinarik/shared/lib/permissions';
 import type { DeviceInfoType } from '@pinarik/shared/lib/types';
 import { AuthService } from './auth.service';
 import { JwtRbacGuard } from './auth.jwt.rbac.guard';

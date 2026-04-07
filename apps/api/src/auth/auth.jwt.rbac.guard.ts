@@ -8,7 +8,7 @@ import {
 import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import { RoleType } from '@pinarik/shared/domain/roles';
+import { RoleType } from '@pinarik/shared/lib/roles';
 
 @Injectable()
 export class JwtRbacGuard implements CanActivate {

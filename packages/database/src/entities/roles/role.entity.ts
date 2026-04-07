@@ -3,8 +3,8 @@ import {
   JoinTable,
   ManyToMany,
 } from 'typeorm';
-import { Permission } from '../../permissions';
-import { User } from '../../users';
+import { Permission } from '../permissions';
+import { User } from '../users';
 import {RoleBase} from "./role.base.entity";
 
 @Entity('roles')

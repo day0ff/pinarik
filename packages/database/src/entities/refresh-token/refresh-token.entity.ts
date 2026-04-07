@@ -1,5 +1,5 @@
 import { Entity, ManyToOne, JoinColumn } from 'typeorm';
-import { User } from '../../users';
+import { User } from '../users';
 import {RefreshTokenBase} from "./refresh-token.base.entity";
 
 @Entity('refresh_tokens')

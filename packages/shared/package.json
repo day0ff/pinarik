@@ -10,21 +10,13 @@
       "types": "./dist/domain/auth/index.d.ts",
       "default": "./dist/domain/auth/index.js"
     },
-    "./domain/permissions": {
-      "types": "./dist/domain/permissions/index.d.ts",
-      "default": "./dist/domain/permissions/index.js"
+    "./lib/permissions": {
+      "types": "./dist/lib/permissions/index.d.ts",
+      "default": "./dist/lib/permissions/index.js"
     },
-    "./domain/users": {
-      "types": "./dist/domain/users/index.d.ts",
-      "default": "./dist/domain/users/index.js"
-    },
-    "./domain/roles": {
-      "types": "./dist/domain/roles/index.d.ts",
-      "default": "./dist/domain/roles/index.js"
-    },
-    "./lib": {
-      "types": "./dist/lib/index.d.ts",
-      "default": "./dist/lib/index.js"
+    "./lib/roles": {
+      "types": "./dist/lib/roles/index.d.ts",
+      "default": "./dist/lib/roles/index.js"
     },
     "./lib/types": {
       "types": "./dist/lib/types/index.d.ts",

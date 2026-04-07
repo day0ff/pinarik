@@ -20,20 +20,20 @@
       "default": "./dist/index.js"
     },
     "./permissions": {
-      "types": "./dist/domain/permissions/index.d.ts",
-      "default": "./dist/domain/permissions/index.js"
+      "types": "./dist/entities/permissions/index.d.ts",
+      "default": "./dist/entities/permissions/index.js"
     },
     "./refresh-token": {
-      "types": "./dist/domain/refresh-token/index.d.ts",
-      "default": "./dist/domain/refresh-token/index.js"
+      "types": "./dist/entities/refresh-token/index.d.ts",
+      "default": "./dist/entities/refresh-token/index.js"
     },
     "./users": {
-      "types": "./dist/domain/users/index.d.ts",
-      "default": "./dist/domain/users/index.js"
+      "types": "./dist/entities/users/index.d.ts",
+      "default": "./dist/entities/users/index.js"
     },
     "./roles": {
-      "types": "./dist/domain/roles/index.d.ts",
-      "default": "./dist/domain/roles/index.js"
+      "types": "./dist/entities/roles/index.d.ts",
+      "default": "./dist/entities/roles/index.js"
     }
   },
   "peerDependencies": {
