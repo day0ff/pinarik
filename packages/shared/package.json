@@ -10,6 +10,14 @@
       "types": "./dist/domain/auth/index.d.ts",
       "default": "./dist/domain/auth/index.js"
     },
+    "./domain/profile": {
+      "types": "./dist/domain/profile/index.d.ts",
+      "default": "./dist/domain/profile/index.js"
+    },
+    "./lib/avatar": {
+      "types": "./dist/lib/avatar/index.d.ts",
+      "default": "./dist/lib/avatar/index.js"
+    },
     "./lib/permissions": {
       "types": "./dist/lib/permissions/index.d.ts",
       "default": "./dist/lib/permissions/index.js"

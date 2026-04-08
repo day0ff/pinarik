@@ -24,6 +24,7 @@ export class Initial1774103383865 implements MigrationInterface {
         await queryRunner.query(`COMMENT ON COLUMN "users"."deleted_at" IS 'If set, account is anonymized and inaccessible'`);
         await queryRunner.query(`INSERT INTO "roles" ("name") VALUES ('admin'), ('moderator'), ('user')`);
         await queryRunner.query(`INSERT INTO "permissions" ("name") VALUES ('users.read'), ('users.create'), ('users.update')`);
+        await queryRunner.query(`INSERT INTO "role_permissions" ("role_id", "permission_id") VALUES (3, 1), (3, 2), (3, 3)`);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

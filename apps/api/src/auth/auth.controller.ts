@@ -144,8 +144,8 @@ export class AuthController {
   @ApiExcludeEndpoint()
   @Post('cleanup')
   @UseGuards(JwtRbacGuard)
-  @Permissions(PERMISSIONS.USER_WRITE)
-  @Roles(ROLES.ADMIN, ROLES.MODERATOR)
+  @Permissions(PERMISSIONS.USER_UPDATE)
+  @Roles(ROLES.USER)
   cleanup() {
     return this.authService.cleanup();
   }

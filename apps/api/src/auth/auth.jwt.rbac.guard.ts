@@ -9,6 +9,7 @@ import { Reflector } from '@nestjs/core';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
 import { RoleType } from '@pinarik/shared/lib/roles';
+import { ALLOW_SELF_KEY } from '../decorators';
 
 @Injectable()
 export class JwtRbacGuard implements CanActivate {
@@ -21,10 +22,13 @@ export class JwtRbacGuard implements CanActivate {
   canActivate(context: ExecutionContext): boolean {
     const req = context.switchToHttp().getRequest();
     const authHeader = req.headers.authorization;
+
     if (!authHeader) throw new UnauthorizedException('No token');
 
     const token = authHeader.split(' ')[1];
+
     let payload: any;
+
     try {
       payload = this.jwtService.verify(token, {
         secret: this.configService.get<string>('JWT_SECRET'),
@@ -34,7 +38,19 @@ export class JwtRbacGuard implements CanActivate {
       throw new UnauthorizedException('Invalid or expired token');
     }
 
-    // Optional roles
+    const allowSelfParam = this.reflector.get<string>(
+      ALLOW_SELF_KEY,
+      context.getHandler(),
+    );
+
+    if (
+      allowSelfParam &&
+      req.params?.[allowSelfParam] &&
+      payload.sub === req.params[allowSelfParam]
+    ) {
+      return true;
+    }
+
     const requiredRoles = this.reflector.get<string[]>(
       'roles',
       context.getHandler(),
@@ -46,7 +62,6 @@ export class JwtRbacGuard implements CanActivate {
       throw new ForbiddenException('Insufficient role');
     }
 
-    // Optional permissions
     const requiredPermissions = this.reflector.get<string[]>(
       'permissions',
       context.getHandler(),

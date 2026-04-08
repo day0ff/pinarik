@@ -11,8 +11,14 @@
       "@pinarik/shared/domain/auth": [
         "packages/shared/src/domain/auth/index.ts"
       ],
+      "@pinarik/shared/domain/profile": [
+        "packages/shared/src/domain/profile/index.ts"
+      ],
       "@pinarik/shared/lib": [
         "packages/shared/src/lib/index.ts"
+      ],
+      "@pinarik/shared/lib/decorators": [
+        "packages/shared/src/lib/decorators/index.ts"
       ],
       "@pinarik/shared/lib/permissions": [
         "packages/shared/src/lib/permissions/index.ts"

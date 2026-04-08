@@ -19,9 +19,17 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./avatar": {
+      "types": "./dist/entities/avatar/index.d.ts",
+      "default": "./dist/entities/avatar/index.js"
+    },
     "./permissions": {
       "types": "./dist/entities/permissions/index.d.ts",
       "default": "./dist/entities/permissions/index.js"
+    },
+    "./profile": {
+      "types": "./dist/entities/profile/index.d.ts",
+      "default": "./dist/entities/profile/index.js"
     },
     "./refresh-token": {
       "types": "./dist/entities/refresh-token/index.d.ts",

@@ -35,27 +35,6 @@ export class UsersService {
     return users.map((user) => this.toResponse(user));
   }
 
-  // Login
-  // async login(dto: LoginDto): Promise<ResponseUserDto> {
-  //   const user = await this.usersRepository.findOne({
-  //     where: { username: dto.username },
-  //     relations: ['auth'],
-  //   });
-  //
-  //   if (!user) throw new NotFoundException('User not found');
-  //
-  //   const valid = await bcrypt.compare(dto.password, user.auth.password_hash);
-  //
-  //   if (!valid) throw new UnauthorizedException('Invalid password');
-  //
-  //   user.lastLogin = new Date();
-  //
-  //   const updatedUser = await this.usersRepository.save(user);
-  //
-  //   return this.toResponse(updatedUser);
-  // }
-
-  // CREATE
   async create(dto: CreateUserDto): Promise<ResponseUserDto> {
     const exists = await this.usersRepository.findOne({
       where: [{ email: dto.email }],
@@ -74,14 +53,12 @@ export class UsersService {
     return this.toResponse(savedUser);
   }
 
-  // FIND ALL
   async findAll(): Promise<ResponseUserDto[]> {
     const users = await this.usersRepository.find();
 
     return this.toResponseList(users);
   }
 
-  // FIND ONE
   async findOne(id: string): Promise<ResponseUserDto> {
     const user = await this.usersRepository.findOneBy({ id });
 

@@ -14,6 +14,10 @@ import {
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { AllowSelf } from '../decorators';
+import { JwtRbacGuard } from '../auth/auth.jwt.rbac.guard';
+import { PERMISSIONS, Permissions } from '@pinarik/shared/lib/permissions';
+import { ROLES, Roles } from '@pinarik/shared/lib/roles';
 // import { JwtRbacGuard } from '../auth/auth.jwt.rbac.guard';
 // import { Roles, ROLES } from '@pinarik/shared/lib/roles';
 
@@ -29,14 +33,17 @@ export class UsersController {
 
   // GET /users
   @Get()
-  // @UseGuards(JwtRbacGuard)
-  // @Roles(ROLES.ADMIN)
+  @UseGuards(JwtRbacGuard)
+  @Roles(ROLES.ADMIN)
   findAll() {
     return this.usersService.findAll();
   }
 
   // GET /users/:id
   @Get(':id')
+  @UseGuards(JwtRbacGuard)
+  @Roles(ROLES.ADMIN)
+  @AllowSelf()
   findOne(
     @Param(
       'id',

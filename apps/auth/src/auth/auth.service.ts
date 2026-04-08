@@ -5,6 +5,7 @@ import { RpcException } from '@nestjs/microservices';
 import * as bcrypt from 'bcrypt';
 import { IsNull, MoreThan, Repository } from 'typeorm';
 import { User } from './entities/user.entity';
+import { Role } from './entities/role.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
 import {
   AuthLoginRequestContract,
@@ -19,18 +20,23 @@ import {
   AuthLoginUnauthorizedExceptionData,
   AuthRefreshUnauthorizedExceptionData,
 } from '@pinarik/shared/domain/auth';
-import { DeviceInfoType, RpcExceptionType } from '@pinarik/shared/lib/types';
+import { DeviceInfoType } from '@pinarik/shared/lib/types';
 import {
   AUTH_REFRESH_TOKEN_EXPIRATION_TIME,
+  AUTH_REGISTRATION_QUERY_USER_ROLE_CASH_TIME,
   AUTH_SUCCESS,
 } from './auth.constants';
 import { AuthTokensMapper } from './auth.mapper';
+import { ROLES } from '@pinarik/shared/lib/roles';
 
 @Injectable()
 export class AuthService {
   constructor(
     @InjectRepository(User)
     private usersRepo: Repository<User>,
+
+    @InjectRepository(Role)
+    private roleRepository: Repository<Role>,
 
     @InjectRepository(RefreshToken)
     private refreshRepo: Repository<RefreshToken>,
@@ -143,7 +149,9 @@ export class AuthService {
     return AuthTokensMapper.toResponse(tokens);
   }
 
-  async registration(data: AuthRegistrationRequestContract): Promise<AuthRegistrationResponseContract> {
+  async registration(
+    data: AuthRegistrationRequestContract,
+  ): Promise<AuthRegistrationResponseContract> {
     const { email, password, deviceInfo } = data;
     const existingUser = await this.usersRepo.findOne({
       where: { email },
@@ -154,12 +162,21 @@ export class AuthService {
       throw new RpcException(AuthRegistrationConflictExceptionData);
     }
 
+    const userRoles = await this.roleRepository.find({
+      where: {
+        name: ROLES.USER,
+      },
+      relations: ['permissions'],
+      cache: AUTH_REGISTRATION_QUERY_USER_ROLE_CASH_TIME,
+    });
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const user = this.usersRepo.create({
       email,
       password: passwordHash,
       lastLoginAt: new Date(),
+      roles: userRoles,
     });
 
     const savedUser = await this.usersRepo.save(user);
@@ -171,7 +188,9 @@ export class AuthService {
     return AuthTokensMapper.toResponse(tokens);
   }
 
-  async login(data: AuthLoginRequestContract): Promise<AuthLoginResponseContract> {
+  async login(
+    data: AuthLoginRequestContract,
+  ): Promise<AuthLoginResponseContract> {
     const { email, password, deviceInfo } = data;
     const user = await this.usersRepo.findOne({
       where: { email },
