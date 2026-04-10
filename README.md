@@ -14,3 +14,33 @@
 3. Check `Discover network targets` and config ports. See ports in `package.json`  `start:debug` script;
 4. Click `inspect` to open `Dev Tools`.
 
+## RabbtiMQ
+
+1. Send message to queue
+```bash
+curl -u admin:admin \
+  -H "content-type:application/json" \
+  -X POST \
+  -d '{
+    "routing_key":"test",
+    "payload": "{\"message\": \"hello\"}",
+    "payload_encoding":"string",
+    "properties": {
+      "content_type": "application/json"
+    }
+  }' \
+  http://localhost:15672/api/exchanges/%2f/amq.default/publish
+```
+2. Receive message and delete
+```bash
+curl -u admin:admin \
+  -H "content-type:application/json" \
+  -X POST -d '{
+    "count":1,
+    "requeue":false,
+    "encoding":"auto",
+    "truncate":50000,
+    "ackmode":"ack_requeue_false"
+  }' \
+  http://localhost:15672/api/queues/%2f/test/get
+```

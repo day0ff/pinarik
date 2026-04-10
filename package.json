@@ -17,6 +17,10 @@
     "dev:auth": "dotenv -e .env -- pnpm --filter auth start:dev",
     "dev:users": "dotenv -e .env -- pnpm --filter users start:dev",
     "dev:web": "dotenv -e .env -- pnpm --filter web dev",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f rabbitmq",
+    "docker:restart": "docker compose restart rabbitmq",
     "migration:generate": "dotenv -e .env -- pnpm --filter database run migration:generate",
     "migration:run": "dotenv -e .env -- pnpm --filter database migration:run",
     "migration:revert": "dotenv -e .env -- pnpm --filter database migration:revert"
