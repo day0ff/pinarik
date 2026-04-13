@@ -1,4 +1,4 @@
-import {Entity, JoinColumn, OneToOne} from 'typeorm';
+import {Entity, JoinColumn, OneToOne, ManyToOne} from 'typeorm';
 import {Avatar} from "../avatar";
 import {User} from "../users";
 import {ProfileBase} from "./profile.base.entity";
@@ -9,7 +9,7 @@ export class Profile extends ProfileBase {
     @JoinColumn({ name: 'user_id' })
     user: User;
 
-    @OneToOne(() => Avatar, (avatar) => avatar.profile, {eager: true})
+    @ManyToOne(() => Avatar, (avatar) => avatar.profile, {eager: true})
     @JoinColumn({ name: 'avatar_id' })
     avatar: Avatar;
 }

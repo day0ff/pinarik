@@ -2,11 +2,9 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { RpcException } from '@nestjs/microservices';
+import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import * as bcrypt from 'bcrypt';
 import { IsNull, MoreThan, Repository } from 'typeorm';
-import { User } from './entities/user.entity';
-import { Role } from './entities/role.entity';
-import { RefreshToken } from './entities/refresh-token.entity';
 import {
   AuthLoginRequestContract,
   AuthLoginResponseContract,
@@ -20,6 +18,10 @@ import {
   AuthLoginUnauthorizedExceptionData,
   AuthRefreshUnauthorizedExceptionData,
 } from '@pinarik/shared/domain/auth';
+import { ROLES } from '@pinarik/shared/lib/roles';
+import { User } from './entities/user.entity';
+import { Role } from './entities/role.entity';
+import { RefreshToken } from './entities/refresh-token.entity';
 import { DeviceInfoType } from '@pinarik/shared/lib/types';
 import {
   AUTH_REFRESH_TOKEN_EXPIRATION_TIME,
@@ -27,11 +29,13 @@ import {
   AUTH_SUCCESS,
 } from './auth.constants';
 import { AuthTokensMapper } from './auth.mapper';
-import { ROLES } from '@pinarik/shared/lib/roles';
+import {RABBITMQ_EXCHANGE_MAIN, RABBITMQ_ROUTING} from "@pinarik/shared/rmq";
 
 @Injectable()
 export class AuthService {
   constructor(
+    private readonly amqp: AmqpConnection,
+
     @InjectRepository(User)
     private usersRepo: Repository<User>,
 
@@ -184,6 +188,14 @@ export class AuthService {
     const tokens = await this.generateTokens(savedUser);
 
     await this.saveRefreshToken(savedUser.id, tokens.refreshToken, deviceInfo);
+
+    await this.amqp.publish(
+      RABBITMQ_EXCHANGE_MAIN,
+      RABBITMQ_ROUTING.AUTH_USER_CREATED,
+      {
+        userId: savedUser.id,
+      },
+    );
 
     return AuthTokensMapper.toResponse(tokens);
   }

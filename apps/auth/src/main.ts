@@ -1,13 +1,15 @@
 import { NestFactory } from '@nestjs/core';
-import { HttpStatus, ValidationPipe } from '@nestjs/common';
-import { RpcException, Transport } from '@nestjs/microservices';
+import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { AppModule } from './app.module';
+import {ValidationPipe} from "@nestjs/common";
 
 async function bootstrap() {
-  const app = await NestFactory.createMicroservice(AppModule, {
+  const app = await NestFactory.create(AppModule);
+
+  app.connectMicroservice<MicroserviceOptions>({
     transport: Transport.TCP,
     options: {
-      port: process.env.AUTH_PORT ?? 3001,
+      port: Number(process.env.AUTH_PORT) || 3001,
     },
   });
 
@@ -16,19 +18,10 @@ async function bootstrap() {
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      exceptionFactory: (errors) => {
-        const messages = errors.map((err) =>
-          Object.values(err.constraints || {}),
-        );
-
-        return new RpcException({
-          message: messages.length === 1 ? messages[0] : messages,
-          status: HttpStatus.BAD_REQUEST,
-        });
-      },
     }),
   );
 
-  await app.listen();
+  await app.startAllMicroservices();
+  await app.init();
 }
 bootstrap();

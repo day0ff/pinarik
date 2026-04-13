@@ -28,6 +28,12 @@
       ],
       "@pinarik/shared/lib/types": [
         "packages/shared/src/lib/types/index.ts"
+      ],
+      "@pinarik/shared/rcp": [
+        "packages/shared/src/rcp"
+      ],
+      "@pinarik/shared/rmq": [
+        "packages/shared/src/rmq"
       ]
     }
   }

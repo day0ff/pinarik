@@ -1,6 +1,6 @@
-import { Controller } from '@nestjs/common';
-import { MessagePattern, RpcException } from '@nestjs/microservices';
-import { AuthService } from './auth.service';
+import { Body, Controller } from '@nestjs/common';
+import { MessagePattern } from '@nestjs/microservices';
+import { RcpValidationPipe } from '@pinarik/shared/rcp';
 import {
   AUTH_CONTRACT,
   AuthLoginContractDto,
@@ -8,28 +8,29 @@ import {
   AuthRegistrationContractDto,
   AuthLogoutContractDto,
 } from '@pinarik/shared/domain/auth';
+import { AuthService } from './auth.service';
 
 @Controller()
 export class AuthController {
   constructor(private authService: AuthService) {}
 
   @MessagePattern(AUTH_CONTRACT.AUTH_REFRESH)
-  refresh(data: AuthRefreshContractDto) {
+  refresh(@Body(RcpValidationPipe) data: AuthRefreshContractDto) {
     return this.authService.refresh(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_REGISTER)
-  register(data: AuthRegistrationContractDto) {
+  register(@Body(RcpValidationPipe) data: AuthRegistrationContractDto) {
     return this.authService.registration(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_LOGIN)
-  login(data: AuthLoginContractDto) {
+  login(@Body(RcpValidationPipe) data: AuthLoginContractDto) {
     return this.authService.login(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_LOGOUT)
-  logout(data: AuthLogoutContractDto) {
+  logout(@Body(RcpValidationPipe) data: AuthLogoutContractDto) {
     return this.authService.logout(data);
   }
 }

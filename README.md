@@ -16,6 +16,18 @@
 
 ## RabbtiMQ
 
+Commands:
+
+```bash
+    pnpm run docker:up
+    pnpm run docker:down
+    pnpm run docker:logs
+    pnpm run docker:restart
+```
+
+**RabbitMQ UI** located http://localhost:15672
+
+### How to send and receive messages
 1. Send message to queue
 ```bash
 curl -u admin:admin \
