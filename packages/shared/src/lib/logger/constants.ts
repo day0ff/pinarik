@@ -7,6 +7,7 @@ export const LOGGER_REDACT_OPTIONS = {
         'req.body.password',
         '*.password',
         'refreshToken',
+        'accessToken',
     ],
     censor: '***',
 } as const satisfies pino.redactOptions;

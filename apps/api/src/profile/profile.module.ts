@@ -1,21 +1,17 @@
 import { Module } from '@nestjs/common';
-import { ClientsModule, Transport } from '@nestjs/microservices';
 import { ProfileController } from './profile.controller';
 import { ProfileService } from './profile.service';
+import { RcpModule } from '@pinarik/shared/lib/rcp';
+import { ConfigService } from '@nestjs/config';
 
 @Module({
   imports: [
-    ClientsModule.register([
-      {
-        name: 'PROFILE_SERVICE',
-        transport: Transport.TCP,
-        options: {
-          port: process.env.PROFILE_PORT
-            ? Number(process.env.PROFILE_PORT)
-            : 3002,
-        },
-      },
-    ]),
+    RcpModule.registerAsync('PROFILE_SERVICE', {
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        port: config.get<number>('PROFILE_PORT', 3002),
+      }),
+    }),
   ],
   controllers: [ProfileController],
   providers: [ProfileService],

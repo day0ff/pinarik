@@ -10,23 +10,31 @@ import {
   NotFoundException,
   UseGuards,
 } from '@nestjs/common';
-import { ROLES,  } from '@pinarik/shared/domain/roles';
-import { PERMISSIONS  } from '@pinarik/shared/domain/permissions';
+import { ROLES } from '@pinarik/shared/domain/roles';
+import { PERMISSIONS } from '@pinarik/shared/domain/permissions';
 import { AllowSelf, Roles, Permissions } from '@pinarik/shared/lib/decorators';
+import { LoggerService } from '../logger';
 import { JwtRbacGuard } from '../guards';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 
-
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) {}
+  constructor(
+    private readonly usersService: UsersService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.assign({
+      context: UsersController.name,
+    });
+  }
 
   // POST /users
   @Post('register')
-  create(@Body() dto: CreateUserDto) {
-    return this.usersService.create(dto);
+  create(@Body() data: CreateUserDto) {
+    this.logger.info('User registration initiated', data);
+    return this.usersService.create(data);
   }
 
   // GET /users
@@ -34,6 +42,7 @@ export class UsersController {
   @UseGuards(JwtRbacGuard)
   @Roles(ROLES.ADMIN)
   findAll() {
+    this.logger.debug('Fetching all users');
     return this.usersService.findAll();
   }
 
@@ -51,6 +60,7 @@ export class UsersController {
     )
     id: string,
   ) {
+    this.logger.debug('Fetching user by ID', { userId: id });
     return this.usersService.findOne(id);
   }
 
@@ -64,9 +74,10 @@ export class UsersController {
       }),
     )
     id: string,
-    @Body() dto: UpdateUserDto,
+    @Body() data: UpdateUserDto,
   ) {
-    return this.usersService.update(id, dto);
+    this.logger.info('Updating user', { userId: id, ...data });
+    return this.usersService.update(id, data);
   }
 
   @Delete(':id')
@@ -79,6 +90,7 @@ export class UsersController {
     )
     id: string,
   ) {
+    this.logger.warn('User deletion requested', { userId: id });
     return this.usersService.remove(id);
   }
 }

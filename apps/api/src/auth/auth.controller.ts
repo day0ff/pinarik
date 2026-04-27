@@ -26,12 +26,9 @@ import {
 } from '@pinarik/shared/domain/auth';
 import { ROLES } from '@pinarik/shared/domain/roles';
 import { PERMISSIONS } from '@pinarik/shared/domain/permissions';
-import {
-  AllowSelf,
-  Roles,
-  Permissions,
-} from '@pinarik/shared/lib/decorators';
+import { AllowSelf, Roles, Permissions } from '@pinarik/shared/lib/decorators';
 import type { DeviceInfoType } from '@pinarik/shared/lib/types';
+import { LoggerService } from '../logger';
 import { ApiErrorResponse } from '../decorators';
 import { JwtRbacGuard } from '../guards';
 import { AuthService } from './auth.service';
@@ -48,7 +45,14 @@ import {
 @Controller('auth')
 @UseInterceptors(DeviceInfoInterceptor)
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private readonly authService: AuthService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.assign({
+      context: AuthController.name,
+    });
+  }
 
   @Post('register')
   @ApiOperation({
@@ -67,6 +71,10 @@ export class AuthController {
     @DeviceInfo() deviceInfo: DeviceInfoType,
   ) {
     const { email, password } = data;
+    this.logger.info('User registration attempt', {
+      data,
+      deviceInfo,
+    });
 
     return this.authService.registration({
       email,
@@ -92,6 +100,10 @@ export class AuthController {
     @Body() data: AuthCredentialsDto,
     @DeviceInfo() deviceInfo: DeviceInfoType,
   ) {
+    this.logger.info('User login attempt', {
+      data,
+      deviceInfo,
+    });
     const { email, password } = data;
 
     return this.authService.login({
@@ -120,7 +132,10 @@ export class AuthController {
     @DeviceInfo() deviceInfo: DeviceInfoType,
   ) {
     const { refreshToken } = data;
-
+    this.logger.debug('Token refresh attempt', {
+      refreshToken,
+      deviceInfo,
+    });
     return this.authService.refresh({ refreshToken, deviceInfo });
   }
 
@@ -142,6 +157,7 @@ export class AuthController {
     @DeviceInfo() deviceInfo: DeviceInfoType,
   ) {
     const { refreshToken } = data;
+    this.logger.info('User logout attempt', { refreshToken, deviceInfo });
 
     return this.authService.logout({ refreshToken, deviceInfo });
   }

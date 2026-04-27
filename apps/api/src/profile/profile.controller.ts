@@ -1,8 +1,4 @@
-import {
-  Body,
-  Controller,
-  Post,
-} from '@nestjs/common';
+import { Body, Controller, Post, UseInterceptors } from '@nestjs/common';
 import {
   ApiTags,
   ApiBody,
@@ -17,13 +13,23 @@ import {
   ProfileCreateBadRequestExceptionData,
   ProfileCreateConflictExceptionData,
 } from '@pinarik/shared/domain/profile';
+import { LoggerService } from '../logger';
 import { ProfileService } from './profile.service';
 import { ApiErrorResponse } from '../decorators';
+import { DeviceInfoInterceptor } from '../auth/interceptors';
 
 @ApiTags('Profile')
 @Controller('profile')
+@UseInterceptors(DeviceInfoInterceptor)
 export class ProfileController {
-  constructor(private profileService: ProfileService) {}
+  constructor(
+    private profileService: ProfileService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.assign({
+      context: ProfileController.name,
+    });
+  }
 
   @ApiExcludeEndpoint()
   @Post('create')
@@ -41,7 +47,7 @@ export class ProfileController {
   @ApiErrorResponse(ProfileAvatarNotFoundExceptionData)
   register(@Body() data: ProfileUserDto) {
     const { userId } = data;
-
+    this.logger.info('Profile creation initiated', data);
     return this.profileService.create({
       userId,
     });

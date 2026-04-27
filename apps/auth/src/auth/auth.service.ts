@@ -133,23 +133,33 @@ export class AuthService {
     refreshToken,
     deviceInfo,
   }: AuthRefreshRequestContract): Promise<AuthRefreshResponseContract> {
+    this.logger.debug('Token refresh attempt');
     let payload: any;
 
     try {
       payload = await this.jwtService.verifyAsync(refreshToken);
     } catch (e) {
+      this.logger.warn('Token refresh failed: invalid token', {
+        error: e.message,
+      });
       throw new RpcException(AuthRefreshUnauthorizedExceptionData);
     }
 
     const user = await this.usersRepo.findOne({ where: { id: payload.sub } });
 
     if (!user) {
+      this.logger.warn('Token refresh failed: user not found', {
+        userId: payload.sub,
+      });
       throw new RpcException(AuthRefreshUnauthorizedExceptionData);
     }
 
     const storedToken = await this.findValidToken(user.id, refreshToken);
 
     if (!storedToken) {
+      this.logger.warn('Token refresh failed: stored token not found', {
+        userId: user.id,
+      });
       throw new RpcException(AuthRefreshUnauthorizedExceptionData);
     }
 
@@ -161,6 +171,8 @@ export class AuthService {
 
     await this.saveRefreshToken(user.id, tokens.refreshToken, deviceInfo);
 
+    this.logger.info('Token refreshed successfully', { userId: user.id });
+
     return AuthTokensMapper.toResponse(tokens);
   }
 
@@ -168,15 +180,15 @@ export class AuthService {
     data: AuthRegistrationRequestContract,
   ): Promise<AuthRegistrationResponseContract> {
     const { email, password, deviceInfo } = data;
+    this.logger.debug('Starting user registration', { email });
 
     const existingUser = await this.usersRepo.findOne({
       where: { email },
       relations: ['roles', 'roles.permissions'],
     });
 
-    this.logger.debug(`Checking existing user: ${email}`);
-
     if (existingUser) {
+      this.logger.warn('Registration failed: email already exists', { email });
       throw new RpcException(AuthRegistrationConflictExceptionData);
     }
 
@@ -225,20 +237,25 @@ export class AuthService {
     data: AuthLoginRequestContract,
   ): Promise<AuthLoginResponseContract> {
     const { email, password, deviceInfo } = data;
+    this.logger.debug('User login attempt', data);
     const user = await this.usersRepo.findOne({
       where: { email },
       relations: ['roles', 'roles.permissions'],
     });
 
     if (!user) {
+      this.logger.warn('Login failed: user not found', data);
       throw new RpcException(AuthLoginUnauthorizedExceptionData);
     }
 
     const isValid = await bcrypt.compare(password, user.password);
 
     if (!isValid) {
+      this.logger.warn('Login failed: invalid password', data);
       throw new RpcException(AuthLoginUnauthorizedExceptionData);
     }
+
+    this.logger.info('User logged in successfully', { userId: user.id, email });
 
     user.lastLoginAt = new Date();
 
@@ -254,12 +271,16 @@ export class AuthService {
   async logout({
     refreshToken,
   }: AuthLogoutRequestContract): Promise<AuthLogoutResponseContract> {
+    this.logger.debug('User logout attempt');
     try {
       const payload = this.jwtService.verify(refreshToken);
 
       const storedToken = await this.findValidToken(payload.sub, refreshToken);
 
       if (!storedToken) {
+        this.logger.debug('Logout: token not found, returning success', {
+          userId: payload.sub,
+        });
         return AUTH_SUCCESS;
       }
 
@@ -267,9 +288,10 @@ export class AuthService {
 
       await this.refreshRepo.save(storedToken);
 
+      this.logger.info('User logged out successfully', { userId: payload.sub });
       return AUTH_SUCCESS;
-    } catch {
-      // TODO log error
+    } catch (error) {
+      this.logger.warn('Logout failed', { error: error.message });
     }
 
     return AUTH_SUCCESS;

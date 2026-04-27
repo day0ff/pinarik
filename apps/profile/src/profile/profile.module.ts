@@ -8,6 +8,6 @@ import { Profile } from './entities/profile.entity';
 @Module({
   imports: [DatabaseModule.forFeature([Avatar, Profile])],
   controllers: [ProfileController],
-  providers: [ProfileController, ProfileService],
+  providers: [ProfileService],
 })
 export class ProfileModule {}
