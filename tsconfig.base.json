@@ -11,29 +11,35 @@
       "@pinarik/shared/domain/auth": [
         "packages/shared/src/domain/auth/index.ts"
       ],
+      "@pinarik/shared/domain/avatar": [
+        "packages/shared/src/domain/avatar/index.ts"
+      ],
+      "@pinarik/shared/domain/permissions": [
+        "packages/shared/src/domain/permissions/index.ts"
+      ],
       "@pinarik/shared/domain/profile": [
         "packages/shared/src/domain/profile/index.ts"
       ],
-      "@pinarik/shared/lib": [
-        "packages/shared/src/lib/index.ts"
+      "@pinarik/shared/domain/roles": [
+        "packages/shared/src/domain/roles/index.ts"
       ],
       "@pinarik/shared/lib/decorators": [
-        "packages/shared/src/lib/decorators/index.ts"
+        "packages/shared/src/lib/decorators"
       ],
-      "@pinarik/shared/lib/permissions": [
-        "packages/shared/src/lib/permissions/index.ts"
+      "@pinarik/shared/lib/logger": [
+        "packages/shared/src/lib/logger"
       ],
-      "@pinarik/shared/lib/roles": [
-        "packages/shared/src/lib/roles/index.ts"
+      "@pinarik/shared/lib/meta": [
+        "packages/shared/src/lib/meta"
+      ],
+      "@pinarik/shared/lib/rcp": [
+        "packages/shared/src/lib/rcp"
+      ],
+      "@pinarik/shared/lib/rmq": [
+        "packages/shared/src/lib/rmq"
       ],
       "@pinarik/shared/lib/types": [
         "packages/shared/src/lib/types/index.ts"
-      ],
-      "@pinarik/shared/rcp": [
-        "packages/shared/src/rcp"
-      ],
-      "@pinarik/shared/rmq": [
-        "packages/shared/src/rmq"
       ]
     }
   }

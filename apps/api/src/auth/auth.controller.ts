@@ -24,14 +24,19 @@ import {
   AuthRefreshTokenDto,
   AuthTokensDto,
 } from '@pinarik/shared/domain/auth';
-import { ROLES, Roles } from '@pinarik/shared/lib/roles';
-import { Permissions, PERMISSIONS } from '@pinarik/shared/lib/permissions';
+import { ROLES } from '@pinarik/shared/domain/roles';
+import { PERMISSIONS } from '@pinarik/shared/domain/permissions';
+import {
+  AllowSelf,
+  Roles,
+  Permissions,
+} from '@pinarik/shared/lib/decorators';
 import type { DeviceInfoType } from '@pinarik/shared/lib/types';
+import { ApiErrorResponse } from '../decorators';
+import { JwtRbacGuard } from '../guards';
 import { AuthService } from './auth.service';
-import { JwtRbacGuard } from './auth.jwt.rbac.guard';
 import { DeviceInfoInterceptor } from './interceptors';
 import { DeviceInfo } from './decorators';
-import { ApiErrorResponse } from '../decorators';
 import {
   AuthLoginUnauthorizedExceptionData,
   AuthRefreshUnauthorizedExceptionData,

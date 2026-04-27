@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { DatabaseModule } from '@pinarik/database';
-import { RabbitConfigModule } from '@pinarik/shared/rmq';
+import { LoggerModule } from '@pinarik/shared/lib/logger';
+import { MetaModule } from '@pinarik/shared/lib/meta';
+import { RabbitConfigModule } from '@pinarik/shared/lib/rmq';
 import { AuthModule } from './auth';
 import { CronJobModule } from './cron';
 
@@ -9,7 +11,11 @@ import { CronJobModule } from './cron';
   imports: [
     ConfigModule.forRoot({ isGlobal: true }),
     DatabaseModule.forRootAsync(),
-    RabbitConfigModule,
+    MetaModule,
+    LoggerModule,
+    RabbitConfigModule.forRoot({
+      serviceName: 'AUTH_MICRO_SERVICE',
+    }),
     AuthModule,
     CronJobModule,
   ],

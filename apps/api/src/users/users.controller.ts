@@ -10,16 +10,14 @@ import {
   NotFoundException,
   UseGuards,
 } from '@nestjs/common';
-
+import { ROLES,  } from '@pinarik/shared/domain/roles';
+import { PERMISSIONS  } from '@pinarik/shared/domain/permissions';
+import { AllowSelf, Roles, Permissions } from '@pinarik/shared/lib/decorators';
+import { JwtRbacGuard } from '../guards';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
-import { AllowSelf } from '../decorators';
-import { JwtRbacGuard } from '../auth/auth.jwt.rbac.guard';
-import { PERMISSIONS, Permissions } from '@pinarik/shared/lib/permissions';
-import { ROLES, Roles } from '@pinarik/shared/lib/roles';
-// import { JwtRbacGuard } from '../auth/auth.jwt.rbac.guard';
-// import { Roles, ROLES } from '@pinarik/shared/lib/roles';
+
 
 @Controller('users')
 export class UsersController {

@@ -1,5 +1,5 @@
 import {Expose, Transform} from "class-transformer";
-import {AvatarType} from "lib/avatar";
+import {AvatarType} from "../../avatar";
 import {ProfileCreateResponseContract} from "../types";
 
 export class ProfileDto implements ProfileCreateResponseContract {

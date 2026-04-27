@@ -1,14 +1,12 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { RpcException } from '@nestjs/microservices';
 import { Repository } from 'typeorm';
 import {
-  ProfileAvatarNotFoundExceptionData,
-  ProfileCreateConflictExceptionData,
   ProfileCreateRequestContract,
   ProfileCreateResponseContract,
 } from '@pinarik/shared/domain/profile';
-import { AVATARS } from '@pinarik/shared/lib/avatar';
+import { AVATARS } from '@pinarik/shared/domain/avatar';
+import { SilentWorkerError } from '@pinarik/shared/lib/rmq';
 import { Profile } from './entities/profile.entity';
 import { Avatar } from './entities/avatar.entity';
 import { PROFILE_CREATE_QUERY_AVATAR_CASH_TIME } from './profile.constats';
@@ -35,7 +33,9 @@ export class ProfileService {
     });
 
     if (existingProfile) {
-      throw new RpcException(ProfileCreateConflictExceptionData);
+      throw new SilentWorkerError(
+        "The user's profile has already been created",
+      );
     }
 
     const avatar = await this.avatarRepo.findOne({
@@ -44,13 +44,14 @@ export class ProfileService {
     });
 
     if (!avatar) {
-      throw new RpcException(ProfileAvatarNotFoundExceptionData);
+      throw new SilentWorkerError('Avatar not found');
     }
 
     const profile = this.profileRepo.create({
       userId,
       avatar,
     });
+
     const savedProfile = await this.profileRepo.save(profile);
 
     return ProfileMapper.toResponse(savedProfile);

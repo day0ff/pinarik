@@ -8,6 +8,7 @@ import {
   ApiBody,
   ApiOperation,
   ApiCreatedResponse,
+  ApiExcludeEndpoint,
 } from '@nestjs/swagger';
 import {
   ProfileUserDto,
@@ -24,6 +25,7 @@ import { ApiErrorResponse } from '../decorators';
 export class ProfileController {
   constructor(private profileService: ProfileService) {}
 
+  @ApiExcludeEndpoint()
   @Post('create')
   @ApiOperation({
     summary: 'Create user profile',

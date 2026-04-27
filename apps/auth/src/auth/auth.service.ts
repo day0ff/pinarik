@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { JwtService } from '@nestjs/jwt';
 import { RpcException } from '@nestjs/microservices';
-import { AmqpConnection } from '@golevelup/nestjs-rabbitmq';
 import * as bcrypt from 'bcrypt';
 import { IsNull, MoreThan, Repository } from 'typeorm';
 import {
@@ -18,23 +17,29 @@ import {
   AuthLoginUnauthorizedExceptionData,
   AuthRefreshUnauthorizedExceptionData,
 } from '@pinarik/shared/domain/auth';
-import { ROLES } from '@pinarik/shared/lib/roles';
+import { ROLES } from '@pinarik/shared/domain/roles';
+import { LoggerService } from '@pinarik/shared/lib/logger';
+import {
+  RABBITMQ_EXCHANGE_MAIN,
+  RABBITMQ_ROUTING,
+  RmqPublisherService,
+  UserMetaMapper,
+} from '@pinarik/shared/lib/rmq';
+import { DeviceInfoType } from '@pinarik/shared/lib/types';
 import { User } from './entities/user.entity';
 import { Role } from './entities/role.entity';
 import { RefreshToken } from './entities/refresh-token.entity';
-import { DeviceInfoType } from '@pinarik/shared/lib/types';
 import {
   AUTH_REFRESH_TOKEN_EXPIRATION_TIME,
   AUTH_REGISTRATION_QUERY_USER_ROLE_CASH_TIME,
   AUTH_SUCCESS,
 } from './auth.constants';
-import { AuthTokensMapper } from './auth.mapper';
-import {RABBITMQ_EXCHANGE_MAIN, RABBITMQ_ROUTING} from "@pinarik/shared/rmq";
+import { AuthTokensMapper } from './auth.tokens.mapper';
 
 @Injectable()
 export class AuthService {
   constructor(
-    private readonly amqp: AmqpConnection,
+    private readonly publisher: RmqPublisherService,
 
     @InjectRepository(User)
     private usersRepo: Repository<User>,
@@ -46,7 +51,13 @@ export class AuthService {
     private refreshRepo: Repository<RefreshToken>,
 
     private jwtService: JwtService,
-  ) {}
+
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.assign({
+      context: AuthService.name,
+    });
+  }
 
   private async generateTokens(user: User): Promise<AuthLoginResponseContract> {
     const roles = user.roles?.map((r) => r.name) ?? [];
@@ -157,10 +168,13 @@ export class AuthService {
     data: AuthRegistrationRequestContract,
   ): Promise<AuthRegistrationResponseContract> {
     const { email, password, deviceInfo } = data;
+
     const existingUser = await this.usersRepo.findOne({
       where: { email },
       relations: ['roles', 'roles.permissions'],
     });
+
+    this.logger.debug(`Checking existing user: ${email}`);
 
     if (existingUser) {
       throw new RpcException(AuthRegistrationConflictExceptionData);
@@ -185,15 +199,22 @@ export class AuthService {
 
     const savedUser = await this.usersRepo.save(user);
 
+    this.logger.info('User successfully saved to DB', { userId: savedUser.id });
+
     const tokens = await this.generateTokens(savedUser);
 
     await this.saveRefreshToken(savedUser.id, tokens.refreshToken, deviceInfo);
 
-    await this.amqp.publish(
+    const plainUser = UserMetaMapper.toResponse(savedUser);
+
+    await this.publisher.publish(
       RABBITMQ_EXCHANGE_MAIN,
       RABBITMQ_ROUTING.AUTH_USER_CREATED,
       {
         userId: savedUser.id,
+      },
+      {
+        user: plainUser,
       },
     );
 

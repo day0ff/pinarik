@@ -1,4 +1,4 @@
-import {AvatarType} from "lib/avatar";
+import {AvatarType} from "../avatar";
 
 export type ProfileType = {
     firstName: string | null;

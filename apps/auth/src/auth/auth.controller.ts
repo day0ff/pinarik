@@ -1,6 +1,8 @@
-import { Body, Controller } from '@nestjs/common';
+import { Controller, UseInterceptors } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
-import { RcpValidationPipe } from '@pinarik/shared/rcp';
+import { LoggerService } from '@pinarik/shared/lib/logger';
+import { MetaContextInterceptor } from '@pinarik/shared/lib/meta';
+import { RcpValidatedPayload } from '@pinarik/shared/lib/rcp';
 import {
   AUTH_CONTRACT,
   AuthLoginContractDto,
@@ -10,27 +12,43 @@ import {
 } from '@pinarik/shared/domain/auth';
 import { AuthService } from './auth.service';
 
+@UseInterceptors(MetaContextInterceptor)
 @Controller()
 export class AuthController {
-  constructor(private authService: AuthService) {}
+  constructor(
+    private authService: AuthService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.assign({
+      context: AuthController.name,
+    });
+  }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_REFRESH)
-  refresh(@Body(RcpValidationPipe) data: AuthRefreshContractDto) {
+  refresh(
+    @RcpValidatedPayload(AuthRefreshContractDto) data: AuthRefreshContractDto,
+  ) {
     return this.authService.refresh(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_REGISTER)
-  register(@Body(RcpValidationPipe) data: AuthRegistrationContractDto) {
+  register(
+    @RcpValidatedPayload(AuthRegistrationContractDto)
+    data: AuthRegistrationContractDto,
+  ) {
+    this.logger.info('Incoming registration request', { email: data.email });
     return this.authService.registration(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_LOGIN)
-  login(@Body(RcpValidationPipe) data: AuthLoginContractDto) {
+  login(@RcpValidatedPayload(AuthLoginContractDto) data: AuthLoginContractDto) {
     return this.authService.login(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_LOGOUT)
-  logout(@Body(RcpValidationPipe) data: AuthLogoutContractDto) {
+  logout(
+    @RcpValidatedPayload(AuthLogoutContractDto) data: AuthLogoutContractDto,
+  ) {
     return this.authService.logout(data);
   }
 }

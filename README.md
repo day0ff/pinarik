@@ -1,9 +1,3 @@
-## Database Migrations
-
-```bash
-  pnpm migration:generate <migration-name>
-```
-
 ## Debug
 
 1. Start app in debug mode;
@@ -13,6 +7,18 @@
 2. Tap in chrome tab `chrome://inspect`;
 3. Check `Discover network targets` and config ports. See ports in `package.json`  `start:debug` script;
 4. Click `inspect` to open `Dev Tools`.
+
+## Database Migrations
+
+```bash
+  pnpm migration:generate <migration-name>
+  pnpm migration:run
+  pnpm migration:revert
+```
+
+## Swagger
+
+Ypu can open swagger on http://localhost:3000/api
 
 ## RabbtiMQ
 

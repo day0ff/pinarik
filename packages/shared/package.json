@@ -10,54 +10,78 @@
       "types": "./dist/domain/auth/index.d.ts",
       "default": "./dist/domain/auth/index.js"
     },
+    "./domain/avatar": {
+      "types": "./dist/domain/avatar/index.d.ts",
+      "default": "./dist/domain/avatar/index.js"
+    },
+    "./domain/permissions": {
+      "types": "./dist/domain/permissions/index.d.ts",
+      "default": "./dist/domain/permissions/index.js"
+    },
     "./domain/profile": {
       "types": "./dist/domain/profile/index.d.ts",
       "default": "./dist/domain/profile/index.js"
     },
-    "./lib/avatar": {
-      "types": "./dist/lib/avatar/index.d.ts",
-      "default": "./dist/lib/avatar/index.js"
+    "./domain/roles": {
+      "types": "./dist/domain/roles/index.d.ts",
+      "default": "./dist/domain/roles/index.js"
     },
-    "./lib/permissions": {
-      "types": "./dist/lib/permissions/index.d.ts",
-      "default": "./dist/lib/permissions/index.js"
+    "./lib/decorators": {
+      "types": "./dist/lib/decorators/index.d.ts",
+      "default": "./dist/lib/decorators/index.js"
     },
-    "./lib/roles": {
-      "types": "./dist/lib/roles/index.d.ts",
-      "default": "./dist/lib/roles/index.js"
+    "./lib/meta": {
+      "types": "./dist/lib/meta/index.d.ts",
+      "default": "./dist/lib/meta/index.js"
+    },
+    "./lib/logger": {
+      "types": "./dist/lib/logger/index.d.ts",
+      "default": "./dist/lib/logger/index.js"
+    },
+    "./lib/rcp": {
+      "types": "./dist/lib/rcp/index.d.ts",
+      "default": "./dist/lib/rcp/index.js"
+    },
+    "./lib/rmq": {
+      "types": "./dist/lib/rmq/index.d.ts",
+      "default": "./dist/lib/rmq/index.js"
     },
     "./lib/types": {
       "types": "./dist/lib/types/index.d.ts",
       "default": "./dist/lib/types/index.js"
-    },
-    "./rcp": {
-      "types": "./dist/rcp/index.d.ts",
-      "default": "./dist/rcp/index.js"
-    },
-    "./rmq": {
-      "types": "./dist/rmq/index.d.ts",
-      "default": "./dist/rmq/index.js"
     }
   },
   "peerDependencies": {
     "@golevelup/nestjs-rabbitmq": "^9.0.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.3",
+    "@nestjs/core": "^11.1.18",
     "@nestjs/microservices": "^11.1.18",
     "@nestjs/swagger": "^11.2.6",
+    "async_hooks": "^1.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
+    "nestjs-pino": "^4.6.1",
+    "pino": "^10.3.1",
+    "pino-pretty": "^13.1.3",
+    "rxjs": "^7.8.2",
     "typeorm": "^0.3.28"
   },
   "devDependencies": {
     "@golevelup/nestjs-rabbitmq": "^9.0.0",
     "@nestjs/common": "^11.0.1",
     "@nestjs/config": "^4.0.3",
+    "@nestjs/core": "^11.1.18",
     "@nestjs/microservices": "^11.1.18",
     "@nestjs/swagger": "^11.2.6",
     "@types/express": "^5.0.6",
+    "async_hooks": "^1.0.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.3",
+    "nestjs-pino": "^4.6.1",
+    "pino": "^10.3.1",
+    "pino-pretty": "^13.1.3",
+    "rxjs": "^7.8.2",
     "typeorm": "^0.3.28",
     "typescript": "^5.9.3"
   }
