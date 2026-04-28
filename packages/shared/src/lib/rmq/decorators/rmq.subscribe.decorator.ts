@@ -1,9 +1,22 @@
-import { RabbitSubscribe as RabbitSubscribeDefault } from '@golevelup/nestjs-rabbitmq';
+import {Nack, RabbitSubscribe as RabbitSubscribeDefault} from '@golevelup/nestjs-rabbitmq';
 import { Logger, applyDecorators } from '@nestjs/common';
 import {RABBITMQ_EXCHANGE_DLX, RABBITMQ_MAX_DEATH_COUNT} from "../constants";
 import {FatalWorkerError, SilentWorkerError} from "../rmq.errors";
 
 const logger = new Logger('RabbitMQHandler');
+
+type RabbitXDeathType = {
+    count: number;
+    reason: 'rejected' | 'expired' | 'maxlen';
+    queue: string;
+    time: {
+        isNegative: boolean;
+        low: number;
+        high: number;
+    };
+    exchange: string;
+    ['routing-keys']: string[];
+}
 
 export function RabbitSubscribe(config: Parameters<typeof RabbitSubscribeDefault>[0]) {
     return applyDecorators(
@@ -20,7 +33,9 @@ export function RabbitSubscribe(config: Parameters<typeof RabbitSubscribeDefault
                 const meta = msg.properties.meta;
                 const headers = msg.properties.headers;
                 const traceId = headers['x-request-id'] || meta?.correlationId || 'no-trace';
-                const deathCount = headers['x-death']?.[0]?.count || 3;
+                const xDeath = headers['x-death'] as Array<RabbitXDeathType>;
+                const deathEntry = xDeath?.find(xDeath => xDeath.queue === config.queue);
+                const deathCount = deathEntry ? deathEntry.count : 0;
                 const errorType = error?.name || error?.constructor?.name;
 
                 const logContext = {

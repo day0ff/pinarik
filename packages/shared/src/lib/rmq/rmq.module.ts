@@ -4,7 +4,7 @@ import {RabbitMQModule} from '@golevelup/nestjs-rabbitmq';
 import {
     RABBITMQ_EXCHANGE_DLX,
     RABBITMQ_EXCHANGE_MAIN,
-    RABBITMQ_PUBLISHER_SERVICE
+    RABBITMQ_PUBLISHER_SERVICE, RABBITMQ_QUEUES_CONFIG,
 } from "./constants";
 import {RmqRbacGuard} from "./rmq.rbac.guard";
 import {RmqPublisherService} from "./rmq.publisher.service";
@@ -31,6 +31,7 @@ export class RabbitConfigModule {
                                 type: 'topic'
                             },
                         ],
+                        queues: RABBITMQ_QUEUES_CONFIG,
                         uri: configService.get<string>('RABBITMQ_URL', 'amqp://admin:admin@localhost:5672'),
                         connectionInitOptions: {wait: false},
                         enableControllerDiscovery: true,

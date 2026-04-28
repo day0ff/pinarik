@@ -4,6 +4,7 @@ import { MetaContextInterceptor } from '@pinarik/shared/lib/meta';
 import { LoggerService } from '@pinarik/shared/lib/logger';
 import {
   RABBITMQ_EXCHANGE_MAIN,
+  RABBITMQ_QUEUE,
   RABBITMQ_ROUTING,
   RabbitSubscribe,
   RmqRbacGuard,
@@ -45,7 +46,7 @@ export class ProfileController {
   @RabbitSubscribe({
     exchange: RABBITMQ_EXCHANGE_MAIN,
     routingKey: RABBITMQ_ROUTING.AUTH_USER_CREATED,
-    queue: RABBITMQ_ROUTING.PROFILE_USER_CREATED,
+    queue: RABBITMQ_QUEUE.PROFILE_USER_CREATED,
   })
   async onCreateUser(
     @RmqValidatedPayload(ProfileCreateContractDto)
