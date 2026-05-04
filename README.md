@@ -1,3 +1,11 @@
+## Kill process
+
+```bash
+    lsof -i
+    # find PID number
+    kill -9 PID
+```
+
 ## Debug
 
 1. Start app in debug mode;
@@ -34,6 +42,7 @@ Commands:
 **RabbitMQ UI** located http://localhost:15672
 
 ### How to send and receive messages
+
 1. Send message to queue
 ```bash
 curl -u admin:admin \
@@ -49,6 +58,7 @@ curl -u admin:admin \
   }' \
   http://localhost:15672/api/exchanges/%2f/amq.default/publish
 ```
+
 2. Receive message and delete
 ```bash
 curl -u admin:admin \
@@ -62,3 +72,13 @@ curl -u admin:admin \
   }' \
   http://localhost:15672/api/queues/%2f/test/get
 ```
+
+## Trace
+
+ - Open Telemetry show logs
+
+```bash
+    docker logs otel-collector
+```
+
+ - Jagger UI interface http://localhost:16686

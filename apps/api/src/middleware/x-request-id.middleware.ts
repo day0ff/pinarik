@@ -11,14 +11,15 @@ export class XRequestIdMiddleware implements NestMiddleware {
   }
 
   use(req: any, res: any, next: () => void) {
-    const requestId = req.headers['x-request-id'] || randomUUID();
+    const correlationId = Array.isArray(req.headers['x-request-id'])
+      ? req.headers['x-request-id'][0]
+      : req.headers['x-request-id'] || randomUUID();
 
-    req.headers['x-request-id'] = requestId;
-    res.setHeader('x-request-id', requestId);
-    req.id = requestId;
+    req.headers['x-request-id'] = correlationId;
+    res.setHeader('x-request-id', correlationId);
+    req.id = correlationId;
 
     this.logger.debug('Incoming request', {
-      requestId,
       method: req.method,
       path: req.path,
       ip: req.ip || req.connection.remoteAddress,

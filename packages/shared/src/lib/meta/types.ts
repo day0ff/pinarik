@@ -15,4 +15,5 @@ export type MetaData = {
     timestamp: number;
     user?: UserType;
     idempotencyKey?: string;
+    headers?: Record<string, string>;
 }

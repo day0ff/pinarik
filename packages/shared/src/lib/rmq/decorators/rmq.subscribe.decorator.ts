@@ -1,5 +1,5 @@
-import {Nack, RabbitSubscribe as RabbitSubscribeDefault} from '@golevelup/nestjs-rabbitmq';
-import { Logger, applyDecorators } from '@nestjs/common';
+import {RabbitSubscribe as RabbitSubscribeDefault} from '@golevelup/nestjs-rabbitmq';
+import {Logger, applyDecorators} from '@nestjs/common';
 import {RABBITMQ_EXCHANGE_DLX, RABBITMQ_MAX_DEATH_COUNT} from "../constants";
 import {FatalWorkerError, SilentWorkerError} from "../rmq.errors";
 
@@ -47,7 +47,7 @@ export function RabbitSubscribe(config: Parameters<typeof RabbitSubscribeDefault
                 };
 
                 if (error instanceof SilentWorkerError || errorType === 'SilentWorkerError' || errorType === 'ForbiddenError') {
-                    logger.log({ ...logContext }, `[ACK] Skipped: ${error.message}`);
+                    logger.log({...logContext}, `[ACK] Skipped: ${error.message}`);
 
                     channel.ack(msg);
 
@@ -55,7 +55,7 @@ export function RabbitSubscribe(config: Parameters<typeof RabbitSubscribeDefault
                 }
 
                 if (error instanceof FatalWorkerError || errorType === 'FatalWorkerError' || errorType === 'UnauthorizedError') {
-                    logger.error({ ...logContext, stack: error.stack }, `[REJECT] Critical`);
+                    logger.error({...logContext, stack: error.stack}, `[REJECT] Critical`);
 
                     channel.ack(msg);
 
@@ -64,11 +64,11 @@ export function RabbitSubscribe(config: Parameters<typeof RabbitSubscribeDefault
 
                 // Everything else (including the TemporaryWorkerError) is the logic of repetitions.
                 if (deathCount >= RABBITMQ_MAX_DEATH_COUNT) {
-                    logger.error({ ...logContext },`[FINAL-FAIL] Deleted after ${RABBITMQ_MAX_DEATH_COUNT} attempts: ${error.message}`);
+                    logger.error({...logContext}, `[FINAL-FAIL] Deleted after ${RABBITMQ_MAX_DEATH_COUNT} attempts: ${error.message}`);
 
                     channel.ack(msg);
                 } else {
-                    logger.warn({ ...logContext },`[RETRY] Attempt #${deathCount + 1}: ${error.message}`);
+                    logger.warn({...logContext}, `[RETRY] Attempt #${deathCount + 1}: ${error.message}`);
 
                     channel.nack(msg, false, false);
                 }

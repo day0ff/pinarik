@@ -2,9 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { MicroserviceOptions, Transport } from '@nestjs/microservices';
 import { ValidationPipe } from '@nestjs/common';
 import { Logger } from 'nestjs-pino';
+import { initTelemetry } from '@pinarik/telemetry';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  await initTelemetry('AUTH');
+
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });

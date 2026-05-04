@@ -1,6 +1,6 @@
-import { Global, Module } from '@nestjs/common';
-import { LoggerModule as PinoLoggerModule } from 'nestjs-pino';
-import { createLoggerConfig } from './logger.config';
+import {Global, Module} from '@nestjs/common';
+import {LoggerModule as PinoLoggerModule} from 'nestjs-pino';
+import {createLoggerConfig} from './logger.config';
 import {LoggerService} from "./logger.service";
 
 @Global()
@@ -13,4 +13,5 @@ import {LoggerService} from "./logger.service";
     providers: [LoggerService],
     exports: [PinoLoggerModule, LoggerService],
 })
-export class LoggerModule {}
+export class LoggerModule {
+}

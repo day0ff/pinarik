@@ -2,9 +2,12 @@ import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import { Logger } from 'nestjs-pino';
+import { initTelemetry } from '@pinarik/telemetry';
 import { AppModule } from './app.module';
 
 async function bootstrap() {
+  await initTelemetry('API');
+
   const app = await NestFactory.create(AppModule, {
     bufferLogs: true,
   });

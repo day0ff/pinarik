@@ -1,5 +1,5 @@
-import { Params } from 'nestjs-pino';
-import { randomUUID } from 'crypto';
+import {Params} from 'nestjs-pino';
+import {randomUUID} from 'crypto';
 import {LOGGER_REDACT_OPTIONS} from "./constants";
 
 export const createLoggerConfig = (): Params => {
@@ -8,9 +8,7 @@ export const createLoggerConfig = (): Params => {
     return {
         pinoHttp: {
             level: isProd ? 'info' : 'debug',
-
             genReqId: () => randomUUID(),
-
             transport: !isProd
                 ? {
                     target: 'pino-pretty',
@@ -20,10 +18,14 @@ export const createLoggerConfig = (): Params => {
                     },
                 }
                 : undefined,
-
             serializers: {
                 req: () => undefined,
                 res: () => undefined,
+            },
+            formatters: {
+                level: (label) => {
+                    return {level: label.toUpperCase()};
+                },
             },
             redact: LOGGER_REDACT_OPTIONS,
         },
