@@ -2,7 +2,7 @@ import { Controller, UseInterceptors } from '@nestjs/common';
 import { MessagePattern } from '@nestjs/microservices';
 import { LoggerService } from '@pinarik/shared/lib/logger';
 import { MetaContextInterceptor } from '@pinarik/shared/lib/meta';
-import { RcpValidatedPayload } from '@pinarik/shared/lib/rcp';
+import { RpcValidatedPayload } from '@pinarik/shared/lib/rpc';
 import {
   AUTH_CONTRACT,
   AuthLoginContractDto,
@@ -26,7 +26,7 @@ export class AuthController {
 
   @MessagePattern(AUTH_CONTRACT.AUTH_REFRESH)
   refresh(
-    @RcpValidatedPayload(AuthRefreshContractDto) data: AuthRefreshContractDto,
+    @RpcValidatedPayload(AuthRefreshContractDto) data: AuthRefreshContractDto,
   ) {
     this.logger.debug('Incoming refresh token request');
     return this.authService.refresh(data);
@@ -34,7 +34,7 @@ export class AuthController {
 
   @MessagePattern(AUTH_CONTRACT.AUTH_REGISTER)
   register(
-    @RcpValidatedPayload(AuthRegistrationContractDto)
+    @RpcValidatedPayload(AuthRegistrationContractDto)
     data: AuthRegistrationContractDto,
   ) {
     this.logger.info('Incoming registration request', data);
@@ -42,14 +42,14 @@ export class AuthController {
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_LOGIN)
-  login(@RcpValidatedPayload(AuthLoginContractDto) data: AuthLoginContractDto) {
+  login(@RpcValidatedPayload(AuthLoginContractDto) data: AuthLoginContractDto) {
     this.logger.debug('Incoming login request', data);
     return this.authService.login(data);
   }
 
   @MessagePattern(AUTH_CONTRACT.AUTH_LOGOUT)
   logout(
-    @RcpValidatedPayload(AuthLogoutContractDto) data: AuthLogoutContractDto,
+    @RpcValidatedPayload(AuthLogoutContractDto) data: AuthLogoutContractDto,
   ) {
     this.logger.debug('Incoming logout request');
     return this.authService.logout(data);

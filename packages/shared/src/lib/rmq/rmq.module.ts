@@ -4,7 +4,9 @@ import {RabbitMQModule} from '@golevelup/nestjs-rabbitmq';
 import {
     RABBITMQ_EXCHANGE_DLX,
     RABBITMQ_EXCHANGE_MAIN,
-    RABBITMQ_PUBLISHER_SERVICE, RABBITMQ_QUEUES_CONFIG,
+    RABBITMQ_PUBLISHER_SERVICE_NAME,
+    RABBITMQ_PUBLISHER_SERVICE_OPTIONS,
+    RABBITMQ_QUEUES_CONFIG,
 } from "./constants";
 import {RmqRbacGuard} from "./rmq.rbac.guard";
 import {RmqPublisherService} from "./rmq.publisher.service";
@@ -12,7 +14,7 @@ import {RmqModuleOptions} from "./types";
 
 @Module({})
 export class RabbitConfigModule {
-    static forRoot({serviceName}: RmqModuleOptions): DynamicModule {
+    static forRoot({serviceName, publisherOptions}: RmqModuleOptions): DynamicModule {
         return {
             global: true,
             module: RabbitConfigModule,
@@ -40,8 +42,12 @@ export class RabbitConfigModule {
             ],
             providers: [
                 {
-                    provide: RABBITMQ_PUBLISHER_SERVICE,
+                    provide: RABBITMQ_PUBLISHER_SERVICE_NAME,
                     useValue: serviceName,
+                },
+                {
+                    provide: RABBITMQ_PUBLISHER_SERVICE_OPTIONS,
+                    useValue: publisherOptions,
                 },
                 RmqPublisherService,
                 RmqRbacGuard

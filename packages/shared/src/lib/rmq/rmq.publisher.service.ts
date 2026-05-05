@@ -1,20 +1,17 @@
 import {Inject, Injectable} from "@nestjs/common";
 import {AmqpConnection} from "@golevelup/nestjs-rabbitmq";
-import {context, propagation} from '@opentelemetry/api';
 import {randomUUID} from 'crypto';
 import {MetaContext, MetaData} from "../meta";
-import {RABBITMQ_PUBLISHER_SERVICE} from "./constants";
-import {RmqMessage} from "./types";
+import {RABBITMQ_PUBLISHER_SERVICE_NAME, RABBITMQ_PUBLISHER_SERVICE_OPTIONS} from "./constants";
+import {RmqMessage, RmqPublisherOptions} from "./types";
 
-/**
- TODO: Remove OpenTelemetry and Meta logic from the business logic layer.
- */
 @Injectable()
 export class RmqPublisherService {
     constructor(
-        @Inject(RABBITMQ_PUBLISHER_SERVICE) private readonly serviceName: string,
+        @Inject(RABBITMQ_PUBLISHER_SERVICE_NAME) private readonly serviceName: string,
+        @Inject(RABBITMQ_PUBLISHER_SERVICE_OPTIONS) private readonly options: RmqPublisherOptions,
         private readonly context: MetaContext,
-        private readonly amqpConnection: AmqpConnection
+        private readonly amqpConnection: AmqpConnection,
     ) {
     }
 
@@ -39,7 +36,7 @@ export class RmqPublisherService {
         };
         const headers: Record<string, any> = {};
 
-        propagation.inject(context.active(), headers);
+        this.options.enrichers?.enrichHeaders?.(headers);
 
         return this.amqpConnection.publish(
             exchange,

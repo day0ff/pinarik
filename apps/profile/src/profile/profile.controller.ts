@@ -1,4 +1,4 @@
-import { Body, Controller, UseGuards, UseInterceptors } from '@nestjs/common';
+import { Controller, UseGuards, UseInterceptors } from '@nestjs/common';
 import { AllowSelf, Roles, Permissions } from '@pinarik/shared/lib/decorators';
 import { MetaContextInterceptor } from '@pinarik/shared/lib/meta';
 import { LoggerService } from '@pinarik/shared/lib/logger';

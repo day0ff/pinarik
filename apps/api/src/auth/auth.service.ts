@@ -8,13 +8,13 @@ import {
   AuthLogoutContractDto,
   AuthSuccessDto,
 } from '@pinarik/shared/domain/auth';
-import { RcpSender } from '@pinarik/shared/lib/rcp';
+import { RpcSender } from '@pinarik/shared/lib/rpc';
 import { LoggerService } from '../logger';
 
 @Injectable()
 export class AuthService {
   constructor(
-    @Inject('AUTH_SERVICE') private readonly authSender: RcpSender,
+    @Inject('AUTH_SERVICE') private readonly authSender: RpcSender,
     private readonly logger: LoggerService,
   ) {
     this.logger.assign({

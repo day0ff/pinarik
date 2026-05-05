@@ -32,11 +32,11 @@
       "@pinarik/shared/lib/meta": [
         "packages/shared/src/lib/meta"
       ],
-      "@pinarik/shared/lib/rcp": [
-        "packages/shared/src/lib/rcp"
-      ],
       "@pinarik/shared/lib/rmq": [
         "packages/shared/src/lib/rmq"
+      ],
+      "@pinarik/shared/lib/rpc": [
+        "packages/shared/src/lib/rpc"
       ],
       "@pinarik/shared/lib/types": [
         "packages/shared/src/lib/types/index.ts"

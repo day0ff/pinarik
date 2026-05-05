@@ -1,7 +1,7 @@
 import {HttpStatus, ValidationPipe} from '@nestjs/common';
 import {RpcException} from '@nestjs/microservices';
 
-export const RcpValidationPipe = new ValidationPipe({
+export const RpcValidationPipe = new ValidationPipe({
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true,

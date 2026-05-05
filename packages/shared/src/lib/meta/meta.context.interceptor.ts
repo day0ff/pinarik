@@ -1,23 +1,20 @@
 import {CallHandler, ExecutionContext, Injectable, NestInterceptor} from "@nestjs/common";
-import { propagation, context, ROOT_CONTEXT } from '@opentelemetry/api';
 import {MetaContext} from "./meta.context";
+import {MetaContextPropagationStrategyBase} from "./meta.context.propagation.strategy.base";
 
 @Injectable()
 export class MetaContextInterceptor implements NestInterceptor {
-    constructor(private readonly context: MetaContext) {
+    constructor(
+        private readonly context: MetaContext,
+        private readonly propagator: MetaContextPropagationStrategyBase
+    ) {
     }
 
     intercept(ctx: ExecutionContext, next: CallHandler) {
-
         const data = ctx.switchToRpc().getData();
         const meta = data?.meta;
 
-        const parentContext = propagation.extract(
-            ROOT_CONTEXT,
-            meta?.headers || {}
-        );
-
-        return context.with(parentContext, () => {
+        return this.propagator.run(meta?.headers || {}, () => {
             return this.context.run(meta, () => next.handle());
         });
     }

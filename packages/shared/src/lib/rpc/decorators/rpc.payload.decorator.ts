@@ -1,13 +1,13 @@
 import { createParamDecorator, ExecutionContext } from '@nestjs/common';
 import { PipeTransform, ArgumentMetadata } from '@nestjs/common/interfaces';
 
-type RcpPayloadOptions = {
+type RpcPayloadOptions = {
     pipe?: PipeTransform;
     metatype?: any;
 };
 
-export const RcpPayload = createParamDecorator(
-    async (data: RcpPayloadOptions | PipeTransform | undefined, ctx: ExecutionContext) => {
+export const RpcPayload = createParamDecorator(
+    async (data: RpcPayloadOptions | PipeTransform | undefined, ctx: ExecutionContext) => {
         const raw = ctx.switchToRpc().getData();
         const { meta, ...payload } = raw;
 

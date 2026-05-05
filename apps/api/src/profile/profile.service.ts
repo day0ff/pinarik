@@ -6,13 +6,13 @@ import {
   ProfileCreateContractDto,
 } from '@pinarik/shared/domain/profile';
 import { Disabled } from '@pinarik/shared/lib/decorators';
-import { RcpSender } from '@pinarik/shared/lib/rcp';
+import { RpcSender } from '@pinarik/shared/lib/rpc';
 import { LoggerService } from '../logger';
 
 @Injectable()
 export class ProfileService {
   constructor(
-    @Inject('PROFILE_SERVICE') private profileSender: RcpSender,
+    @Inject('PROFILE_SERVICE') private profileSender: RpcSender,
     private readonly logger: LoggerService,
   ) {
     this.logger.assign({

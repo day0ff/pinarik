@@ -1,29 +1,23 @@
 import {ClientProxy} from '@nestjs/microservices';
 import {randomUUID} from 'crypto';
-import {storage} from 'nestjs-pino/storage';
-import {propagation, context} from '@opentelemetry/api';
 import {MetaData} from '../meta';
-import {RmqMessage} from '../rmq';
+import {RpcSenderOptions, RpcMessage} from "./types";
 
-/**
- TODO: Remove OpenTelemetry and pino storage logic from the business logic layer.
- */
-export class RcpSender {
+export class RpcSender {
     constructor(
         private readonly serviceName: string,
         private readonly client: ClientProxy,
-    ) {
-    }
+        private readonly options: RpcSenderOptions = {},
+    ) {}
 
     send<TResult = any, TInput = any>(pattern: string, payload: TInput, metaData?: Partial<MetaData>) {
-        const store = storage.getStore();
-        const bindings = store?.logger?.bindings();
-        const correlationId = bindings?.correlationId || bindings?.req?.id || randomUUID();
         const headers: Record<string, any> = {};
 
-        propagation.inject(context.active(), headers);
+        this.options.enrichers?.enrichHeaders?.(headers);
 
-        const message: RmqMessage<TInput> = {
+        const correlationId = this.options.enrichers?.getCorrelationId?.() || randomUUID();
+
+        const message: RpcMessage<TInput> = {
             ...payload,
             meta: {
                 correlationId,
